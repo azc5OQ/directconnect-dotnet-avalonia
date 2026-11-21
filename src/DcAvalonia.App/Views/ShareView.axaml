@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:settings="using:DcAvalonia.Core.Settings"
+             x:Class="DcAvalonia.App.Views.ShareView"
+             x:DataType="vm:ShareViewModel"
+             DragDrop.AllowDrop="True">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="Share" />
+          <TextBlock Classes="caption" Text="{Binding ShareText}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="toolbar" Command="{Binding OnRefreshCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconRefresh}" />
+              <TextBlock Text="Rescan" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnRemoveFolderCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconTrash}" />
+              <TextBlock Text="Remove" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar accent" Command="{Binding OnAddFolderCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconPlus}" />
+              <TextBlock Text="Add folder" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Top" Classes="card" Margin="16,12,16,0" Padding="14,10" IsVisible="{Binding IsHashing}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding HashingText}" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Classes="thin" Value="{Binding HashProgress}" Maximum="100" />
+        <TextBlock Classes="caption" Text="Files are shared after they are hashed. Hashes are stored, so this runs once per file." />
+      </StackPanel>
+    </Border>
+    <Grid Margin="0,8,0,0">
+      <DataGrid ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" IsVisible="{Binding !!Folders.Count}">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Name in file list" Width="*" Binding="{Binding VirtualName}" x:DataType="settings:SharedFolder" />
+          <DataGridTextColumn Header="Local folder" Width="3*" Binding="{Binding Path}" x:DataType="settings:SharedFolder" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" IsVisible="{Binding !Folders.Count}">
+        <Path Classes="icon" Width="40" Height="40" Data="{DynamicResource IconFolder}" HorizontalAlignment="Center" />
+        <TextBlock Classes="secondary" Text="Nothing is shared. Add a folder or drop one here. You confirm each folder before it is shared." HorizontalAlignment="Center" />
+      </StackPanel>
+      <Border Background="#99000000" IsVisible="{Binding IsConfirmOpen}">
+        <Border Classes="card" Width="620" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="20" BoxShadow="0 8 32 0 #60000000">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="title" Text="Share these folders?" />
+            <TextBlock TextWrapping="Wrap" Text="All users on the hubs you connect to can browse the names of these files and download them. Subfolders are shared too." />
+            <ItemsControl ItemsSource="{Binding PendingFolders}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PendingShareFolder">
+                  <Border Classes="pill" Padding="10,6" Margin="0,3" CornerRadius="6">
+                    <StackPanel Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{DynamicResource IconFolder}" />
+                        <TextBlock Text="{Binding Path}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="{Binding HasWarning}" Margin="24,0,0,0" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="{Binding HasPendingWarning}"
+                       Text="At least one folder looks private. Share it only when you are sure." />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Content="Cancel" Command="{Binding OnCancelShareCommand}" />
+              <Button Classes="accent" Content="Share folders" Command="{Binding OnConfirmShareCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

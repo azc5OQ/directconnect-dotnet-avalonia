@@ -1,0 +1,260 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:views="using:DcAvalonia.App.Views"
+             x:Class="DcAvalonia.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding OnSaveCommand}" />
+  </UserControl.KeyBindings>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="title" Text="Settings" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="First the sections hubs and other users are affected by, then the sections about this computer: look, layout and what the client stores. Changes are kept when you press Save." />
+      </StackPanel>
+    </Border>
+    <Grid ColumnDefinitions="210,*">
+      <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0" Background="{DynamicResource SurfaceBrush}">
+        <ListBox Classes="sectionNav" ItemsSource="{Binding AllSections}" SelectedIndex="{Binding SelectedCombinedIndex}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SettingsSection">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Data="{Binding IconKey, Converter={StaticResource IconConverter}}" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Bottom" Padding="28,10" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource WarningBrush}" IsVisible="{Binding HasUnsavedChanges}" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SaveStateText}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Content="Discard changes" Margin="0,0,8,0" Command="{Binding OnDiscardCommand}" IsEnabled="{Binding HasUnsavedChanges}" />
+          <Button Grid.Column="3" Classes="accent" Content="Save" MinWidth="96" Command="{Binding OnSaveCommand}" ToolTip.Tip="Save (Ctrl+S)" />
+        </Grid>
+      </Border>
+      <Panel>
+      <Border IsVisible="{Binding IsLocalSectionSelected}">
+        <views:LocalSettingsView DataContext="{Binding LocalSettings}" />
+      </Border>
+      <ScrollViewer IsVisible="{Binding !IsLocalSectionSelected}">
+        <Panel>
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+            <TextBlock Classes="sectionTitle" Text="Identity" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Your nick and the text other users see next to it." />
+            <TextBlock Classes="fieldLabel" Text="Nick" />
+            <TextBox Text="{Binding Nick}" />
+            <TextBlock Classes="fieldLabel" Text="Description" />
+            <TextBox Text="{Binding Description}" />
+            <TextBlock Classes="fieldLabel" Text="Text after the description" />
+            <TextBox Text="{Binding DescriptionSuffix}" PlaceholderText="Any text, for example a link" />
+            <TextBlock Classes="fieldLabel" Text="E-mail" />
+            <TextBox Text="{Binding Email}" />
+            <TextBlock Classes="fieldLabel" Text="Other users see" />
+            <Border Classes="pill" Padding="10,8" CornerRadius="6">
+              <TextBlock Text="{Binding IdentityPreview}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="12" />
+            </Border>
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+            <TextBlock Classes="sectionTitle" Text="Client tag" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="The tag follows the description on NMDC hubs. Standard sends the client name, version, mode, hub counts and slots. Minimal sends only the name and version. Many hubs check slots and hub counts in the tag and may disconnect clients that do not send them." />
+            <RadioButton GroupName="Tag" Content="Standard" IsChecked="{Binding !IsMinimalTag}" Margin="0,12,0,0" />
+            <RadioButton GroupName="Tag" Content="Minimal" IsChecked="{Binding IsMinimalTag}" />
+            <Grid ColumnDefinitions="*,12,*" Margin="0,8,0,0">
+              <StackPanel>
+                <TextBlock Classes="fieldLabel" Text="Client name" />
+                <TextBox Text="{Binding ClientName}" PlaceholderText="DC++" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="fieldLabel" Text="Client version" />
+                <TextBox Text="{Binding ClientVersion}" PlaceholderText="Version of this program" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="The name and version are sent to hubs and to other clients, on NMDC in the tag and on ADC in the user info. Leave both empty to send DC++ and the version of this program. A space is removed from the name, because a space ends the name in the tag. A version is only sent together with a name." />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Hub owners decide which clients may use their hub. A hub can refuse a client name or version it does not accept, and then says so in the hub chat when you connect. Many hubs also check a new user for about a minute after login. During that time searches return nothing and file lists and downloads do not start. This is the hub, not the name: wait a minute before you change it." />
+            <TextBlock Classes="fieldLabel" Text="Other users see" />
+            <Border Classes="pill" Padding="10,8" CornerRadius="6">
+              <TextBlock Text="{Binding IdentityPreview}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="12" />
+            </Border>
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+            <TextBlock Classes="sectionTitle" Text="Connection" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Active mode needs the TCP and UDP ports open in the router. Passive mode works behind any firewall, and reaches other passive users only through NAT traversal, below." />
+            <TextBlock Classes="fieldLabel" Text="Mode" />
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <RadioButton GroupName="Mode" Content="Automatic" IsChecked="{Binding IsAutomaticMode}" />
+              <RadioButton GroupName="Mode" Content="Active" IsChecked="{Binding IsActiveMode}" />
+              <RadioButton GroupName="Mode" Content="Passive" IsChecked="{Binding IsPassiveMode}" />
+            </StackPanel>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Automatic asks the router to forward the two ports to this computer (UPnP or NAT-PMP) and removes the rule when the client closes. When the router does it, other clients can connect to you as in active mode. When it does not, the client works in passive mode." />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,8" Text="{Binding PortMappingText}" />
+            <CheckBox Content="Try a connection through the routers when both sides are passive (NAT traversal)" IsChecked="{Binding AllowNatTraversal}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Both clients open a connection to each other at the same moment. It works when both routers keep the port number of outgoing connections, which many home routers do and many provider networks do not. Hubs running Luadch do not pass the messages for it on." />
+            <CheckBox Content="In passive mode, answer searches of passive users who support NAT traversal" IsChecked="{Binding AnswerPassiveSearchesWithNatTraversal}"
+                      IsEnabled="{Binding AllowNatTraversal}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Without it, two passive users never see each other's files in search results. With it, the results go through the hub, and a download from you that follows uses NAT traversal. StrongDC++, ApexDC++ and FlylinkDC++ answer such searches too. It needs NAT traversal, above." />
+            <TextBlock Classes="fieldLabel" Text="Results sent for one search of another user" />
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel>
+                <TextBlock Classes="caption" Text="User in active mode, 1 to 50" />
+                <NumericUpDown Value="{Binding SearchResultsForActiveUsers}" Minimum="1" Maximum="50" FormatString="0" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="caption" Text="User in passive mode, 1 to 20" />
+                <NumericUpDown Value="{Binding SearchResultsForPassiveUsers}" Minimum="1" Maximum="20" FormatString="0" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,8"
+                       Text="Results for a user in active mode go to that user directly over UDP. Results for a user in passive mode go through the hub, so each one adds a line the hub passes on. DC++ and the clients built on its code send at most 10 and 5." />
+            <CheckBox Content="Let hubs send compressed data (ZPipe on NMDC hubs, ZLIF on ADC hubs)" IsChecked="{Binding AllowHubCompression}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="A hub that supports it sends long groups of lines, such as the user list at login, in fewer bytes. The change applies to hubs connected after it is saved." />
+            <CheckBox Content="Give ADC hubs a bloom filter of the shared files when they ask" IsChecked="{Binding SendBloomFilter}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="A bloom filter is a short bit pattern made from the hashes of your shared files. With it the hub passes a search for a file hash on only to clients that can have the file, so your client gets fewer searches. It also lets the hub test whether you share a file with a given hash, without a search. The change applies to hubs connected after it is saved." />
+            <CheckBox Content="Open hub addresses and magnet links (command line, second start, paste, drop)" IsChecked="{Binding AcceptLinks}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="A hub address such as dchub://, nmdcs://, adc:// or adcs:// opens the hub, and a magnet link with a TTH starts a search for the file. Links come from the command line (DcAvalonia.exe followed by the link), from a second start of the client, which hands its link to this one and ends, or from Ctrl+V or drag and drop on the window. The client writes nothing to the Windows registry, so a web browser cannot hand links to it on Windows." />
+            <CheckBox Content="Send private messages directly to the other client when both support it (ADC hubs)" IsChecked="{Binding AllowPeerChat}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="When a private chat opens, the client asks the other client for an encrypted connection that carries only messages (the ADC extension CCPM, supported for example by AirDC++). While it is open, the hub does not see the messages. The other user learns your IP address, as with a download. It needs the encryption of connections with other clients, in Transfers. When the connection cannot be opened, messages go through the hub. The change applies to hubs connected after it is saved." />
+            <TextBlock Classes="fieldLabel" Text="DHT" Margin="0,8,0,0" />
+            <CheckBox Content="Take part in the DHT, which finds sources of files without a hub" IsChecked="{Binding UseDht}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,4"
+                       Text="The DHT is a network of clients without a hub, made by StrongDC++ and also used by FlylinkDC++ and its successors. Each client stores which users have files whose TTH is close to its own client ID. Your client publishes the TTH and size of your shared files of 1 MiB or more, and searches it for files in your download queue that have no source online. Other DHT users see your IP address, your UDP port of the DHT, and the TTH of your published files, not their names. It needs at least one node to join: a node you add by hand below, a list address, or the nodes saved from the last run." />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,4" Text="{Binding DhtStatusText}" />
+            <Grid ColumnDefinitions="*,12,2*">
+              <StackPanel>
+                <TextBlock Classes="fieldLabel" Text="DHT UDP port" />
+                <TextBox Text="{Binding DhtPortText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="fieldLabel" Text="Address of a node list (empty: none)" />
+                <TextBox Text="{Binding DhtBootstrapUrl}" PlaceholderText="http://…" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="fieldLabel" Text="Add a node (address:port)" />
+            <Grid ColumnDefinitions="*,8,Auto">
+              <TextBox Text="{Binding DhtNodeInput}" PlaceholderText="203.0.113.5:6250" />
+              <Button Grid.Column="2" Content="Add" Command="{Binding OnAddDhtNodeCommand}" />
+            </Grid>
+            <TextBlock Classes="fieldLabel" Text="Nodes given by hand, one per line" />
+            <TextBox Text="{Binding DhtNodesText}" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="60" Margin="0,0,0,8" />
+            <CheckBox Content="Show the menu entries a hub defines (hub commands)" IsChecked="{Binding AllowHubUserCommands}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="A hub can add entries to the menu of a user and to the menu of the hub, for example to show the hub rules. An entry sends a text the hub wrote to the hub in your name. The tooltip of an entry shows that text. The change applies to hubs connected after it is saved." />
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel>
+                <TextBlock Classes="fieldLabel" Text="TCP port" />
+                <TextBox Text="{Binding TcpPortText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="fieldLabel" Text="UDP port" />
+                <TextBox Text="{Binding UdpPortText}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="fieldLabel" Text="External IP (empty uses the address the hub reports)" />
+            <TextBox Text="{Binding ExternalIp}" />
+            <TextBlock Classes="fieldLabel" Text="Default NMDC text encoding" />
+            <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding SelectedEncoding}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:EncodingOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Automatic reads UTF-8 hubs as UTF-8, Russian and other Cyrillic hubs as windows-1251, and other hubs in the code page of your system. Each hub page has its own selector." />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}">
+            <TextBlock Classes="sectionTitle" Text="Transfers" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Where downloads go and how many transfers run at once." />
+            <TextBlock Classes="fieldLabel" Text="Download folder" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBox Text="{Binding DownloadDirectory}" />
+              <Button Grid.Column="1" Content="Browse" Margin="8,0,0,0" Command="{Binding OnBrowseDownloadFolderCommand}" />
+              <Button Grid.Column="2" Content="Default" Margin="8,0,0,0" Command="{Binding OnUseDefaultDownloadFolderCommand}"
+                      ToolTip.Tip="Use the default download folder" />
+            </Grid>
+            <TextBlock Classes="caption" Classes.warning="{Binding IsDownloadFolderWarning}" TextWrapping="Wrap" Margin="0,6,0,4"
+                       Text="{Binding DownloadFolderNote}" />
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel>
+                <TextBlock Classes="fieldLabel" Text="Upload slots" />
+                <NumericUpDown Value="{Binding UploadSlots}" Minimum="1" Maximum="100" FormatString="0" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="fieldLabel" Text="Downloads at once" />
+                <NumericUpDown Value="{Binding MaxDownloads}" Minimum="1" Maximum="100" FormatString="0" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="Downloads at once counts files. Files from the same user download one after another over one connection." />
+            <TextBlock Classes="fieldLabel" Text="Users per file" />
+            <NumericUpDown Value="{Binding SourcesPerFile}" Minimum="1" Maximum="10" FormatString="0" HorizontalAlignment="Left" MinWidth="140" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="A file that several users have is downloaded from this many of them at the same time, each sending different blocks. Every block is checked against the TTH of the file when it arrives, and a wrong block is fetched again, from another user when there is one. 1 downloads each file from one user at a time." />
+            <CheckBox Content="Encrypt connections with other clients (TLS)" IsChecked="{Binding EncryptPeerConnections}" Margin="0,12,0,0" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Used when the other client supports it. Many users only accept encrypted connections, so turning this off loses them as sources. The certificate for it is created once and kept in the data folder of the program as client-certificate.pem." />
+            <CheckBox Content="Compress file data during transfers" IsChecked="{Binding CompressTransfers}" Margin="0,12,0,0" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Used when the other client supports it. Text and other files that shrink are sent faster. Files in compressed formats, such as archives, video, music and pictures, are sent as they are." />
+            <CheckBox Content="Share the downloaded parts of files that are still downloading (partial file sharing)" IsChecked="{Binding SharePartialFiles}" Margin="0,12,0,0" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Applies to files of 20 MiB or more whose blocks were checked against the TTH. A user who searches for such a file by its TTH learns which blocks you have and can download those blocks from you, as with StrongDC++, ApexDC++ and AirDC++. This also tells that user that you are downloading the file. Users who answer with their own blocks become sources of your download in any case. ADC hubs that connect after the change see it." />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=4}">
+            <TextBlock Classes="sectionTitle" Text="Log" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="The log window opens with Ctrl+L or the log button in the status bar." />
+            <TextBlock Classes="fieldLabel" Text="Minimum level" />
+            <ComboBox ItemsSource="{Binding LogLevelOptions}" SelectedItem="{Binding SelectedLogLevel}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LogLevelOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="fieldLabel" Text="What is logged" />
+            <CheckBox Content="Hubs" IsChecked="{Binding LogHubs}" />
+            <CheckBox Content="Chat messages" IsChecked="{Binding LogChat}" />
+            <CheckBox Content="Peer connections" IsChecked="{Binding LogPeers}" />
+            <CheckBox Content="Searches" IsChecked="{Binding LogSearches}" />
+            <CheckBox Content="Share and hashing" IsChecked="{Binding LogShare}" />
+            <CheckBox Content="Transfers" IsChecked="{Binding LogTransfers}" />
+            <CheckBox Content="Protocol traffic (every line sent to and received from hubs, passwords masked)" IsChecked="{Binding LogProtocol}" />
+            <TextBlock Classes="fieldLabel" Text="Log file" />
+            <CheckBox Content="Write the log file" IsChecked="{Binding WriteLogFile}" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+              <TextBlock Classes="caption" Text="{Binding LogFilePath}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="Open folder" Margin="8,0,0,0" Command="{Binding OnOpenLogFolderCommand}" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=5}">
+            <TextBlock Classes="sectionTitle" Text="Public hub lists" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="One address per line. Explore merges all of them in All lists." />
+            <TextBox Text="{Binding HubListUrlsText}" AcceptsReturn="True" MinHeight="220" TextWrapping="NoWrap" Margin="0,10,0,0" />
+          </StackPanel>
+        </Panel>
+      </ScrollViewer>
+      </Panel>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.TransfersView"
+             x:DataType="vm:TransfersViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1" Padding="14,6">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Path Classes="icon" Data="{DynamicResource IconTransfers}" Width="14" Height="14" />
+        <TextBlock Text="Transfers" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Classes="caption" Text="{Binding SummaryText}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+    <Grid>
+      <TextBlock Classes="secondary" Text="Downloads and uploads show here while they run." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasRows}" />
+      <DataGrid x:Name="RowsGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsVisible="{Binding HasRows}">
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Block this transfer" Command="{Binding OnBlockTransferCommand}" IsEnabled="{Binding IsUploadSelected}"
+                      ToolTip.Tip="Stops the upload and refuses this file to this user until the app closes." />
+            <MenuItem Header="Block this user…" Command="{Binding OnBlockUserCommand}" IsEnabled="{Binding IsUploadSelected}"
+                      ToolTip.Tip="Stops the uploads to this user and refuses all files and the file list." />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="" Width="32" CanUserSort="False">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:TransferRowViewModel">
+                <Path Classes="icon" Width="13" Height="13" HorizontalAlignment="Center" Data="{Binding DirectionIconKey, Converter={StaticResource IconConverter}}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="File" Width="2*" Binding="{Binding FileName}" x:DataType="vm:TransferRowViewModel" />
+          <DataGridTextColumn Header="User" Width="*" Binding="{Binding Nick}" x:DataType="vm:TransferRowViewModel" />
+          <DataGridTemplateColumn Header="Progress" Width="2*" SortMemberPath="Progress">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:TransferRowViewModel">
+                <Grid ColumnDefinitions="*,Auto" Margin="8,0" VerticalAlignment="Center">
+                  <ProgressBar Classes="thin" Value="{Binding Progress}" Maximum="100" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="caption" Text="{Binding ProgressText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Speed" Width="100" Binding="{Binding SpeedText}" x:DataType="vm:TransferRowViewModel" />
+          <DataGridTextColumn Header="Time left" Width="90" Binding="{Binding TimeLeftText}" x:DataType="vm:TransferRowViewModel" />
+          <DataGridTextColumn Header="Hub" Width="*" Binding="{Binding HubName}" x:DataType="vm:TransferRowViewModel" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Grid>
+  </DockPanel>
+</UserControl>

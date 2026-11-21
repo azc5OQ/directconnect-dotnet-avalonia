@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DcAvalonia.App.ViewModels"
+        xmlns:views="using:DcAvalonia.App.Views"
+        x:Class="DcAvalonia.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/app.ico"
+        Width="1320" Height="820" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OnQuickConnectCommand}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding OnNewSearchCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding OnCloseCurrentPageCommand}" />
+    <KeyBinding Gesture="Ctrl+Tab" Command="{Binding OnNextPageCommand}" />
+    <KeyBinding Gesture="Ctrl+J" Command="{Binding OnToggleTransfersCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding OnToggleLogCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding OnStopRearrangeCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding OnToggleRearrangeCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding OnZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding OnZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding OnZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding OnZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding OnZoomResetCommand}" />
+    <KeyBinding Gesture="Ctrl+NumPad0" Command="{Binding OnZoomResetCommand}" />
+  </Window.KeyBindings>
+  <views:MainView x:Name="View" />
+</Window>

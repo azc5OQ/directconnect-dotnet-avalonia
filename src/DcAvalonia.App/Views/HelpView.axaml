@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.HelpView"
+             x:DataType="vm:HelpViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="title" Text="Help" />
+        <TextBlock Classes="caption" Text="How Direct Connect works where the window does not show it, and why a download may not start." />
+      </StackPanel>
+    </Border>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Topics}" MaxWidth="820" HorizontalAlignment="Left" Margin="24,8,24,24">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:HelpTopic">
+            <StackPanel Margin="0,16,0,0" Spacing="6">
+              <TextBlock Classes="sectionTitle" Text="{Binding Title}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="20" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DcAvalonia.App.ViewModels"
+        xmlns:views="using:DcAvalonia.App.Views"
+        x:Class="DcAvalonia.App.Views.LogWindow"
+        x:DataType="vm:LogWindowViewModel"
+        Title="Log · DC++ Avalonia"
+        Icon="/Assets/app.ico"
+        Width="820" Height="420" MinWidth="460" MinHeight="180"
+        WindowDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Topmost="{Binding IsTopmost}">
+  <LayoutTransformControl LayoutTransform="{DynamicResource UiScaleTransform}">
+    <Border CornerRadius="10" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" ClipToBounds="True">
+      <Border.Background>
+        <SolidColorBrush Color="{DynamicResource LogBackgroundColor}" Opacity="{Binding BackgroundOpacity}" />
+      </Border.Background>
+      <views:LogView x:Name="Log" IsWindowed="True" />
+    </Border>
+  </LayoutTransformControl>
+</Window>

@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:views="using:DcAvalonia.App.Views"
+             x:Class="DcAvalonia.App.Views.UploadHistoryView"
+             x:DataType="vm:UploadHistoryViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="Uploads" />
+          <TextBlock Classes="caption" Text="Transfer speed of the last ten minutes and the history of what other users downloaded from you." />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="toolbar" Command="{Binding OnOpenSettingsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconSettings}" />
+              <TextBlock Text="Recording settings" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnDeleteHistoryCommand}" IsVisible="{Binding !IsConfirmingDelete}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconTrash}" />
+              <TextBlock Text="Delete history" />
+            </StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+            <TextBlock Text="Delete every entry from the disk?" VerticalAlignment="Center" />
+            <Button Classes="toolbar danger" Content="Delete" Command="{Binding OnConfirmDeleteCommand}" />
+            <Button Classes="toolbar" Content="Cancel" Command="{Binding OnCancelDeleteCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="*,Auto">
+        <Border Classes="card" Height="150" Padding="6" ClipToBounds="True">
+          <views:SpeedGraph Samples="{Binding SpeedSamples}"
+                            DownloadBrush="{DynamicResource AccentBrush}"
+                            UploadBrush="{DynamicResource SuccessBrush}"
+                            GridBrush="{DynamicResource AppBorderBrush}"
+                            LabelBrush="{DynamicResource TextSecondaryBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Width="250" Margin="16,0,0,0" Spacing="10" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="Upload" Width="70" />
+            <TextBlock Text="{Binding UploadSpeedText}" FontWeight="SemiBold" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="Download" Width="70" />
+            <TextBlock Text="{Binding DownloadSpeedText}" FontWeight="SemiBold" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4,0,0">
+            <TextBlock Classes="caption" Text="Uploaded since start" />
+            <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SessionUploadedText}" />
+            <TextBlock Grid.Row="1" Classes="caption" Text="Downloaded since start" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Classes="caption" Text="{Binding SessionDownloadedText}" />
+            <TextBlock Grid.Row="2" Classes="caption" Text="Peak upload, last 10 minutes" Margin="0,6,0,0" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="caption" Text="{Binding PeakUploadText}" Margin="0,6,0,0" />
+            <TextBlock Grid.Row="3" Classes="caption" Text="Peak download, last 10 minutes" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Classes="caption" Text="{Binding PeakDownloadText}" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Padding="16,8" Background="{DynamicResource SurfaceAltBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                 Classes="status" Classes.online="{Binding IsRecording}" />
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding RecordingText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="toolbar" Content="Turn on" Margin="12,0,0,0" Command="{Binding OnOpenSettingsCommand}" IsVisible="{Binding !IsRecording}" />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Padding="12,6,12,0" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <ListBox Classes="tabStrip" ItemsSource="{Binding ViewNames}" SelectedIndex="{Binding SelectedViewIndex}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+        </ListBox>
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SummaryText}" VerticalAlignment="Center" Margin="16,0" TextTrimming="CharacterEllipsis" />
+        <TextBox Grid.Column="2" Width="240" Margin="0,0,0,6" Text="{Binding FilterText}" PlaceholderText="Filter by nick, file, IP, client or hub">
+          <TextBox.InnerLeftContent>
+            <Path Classes="icon" Width="13" Height="13" Margin="8,0,0,0" Data="{DynamicResource IconSearch}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+      </Grid>
+    </Border>
+
+    <Panel>
+      <DataGrid x:Name="RequestsGrid" ItemsSource="{Binding Requests}" SelectedItem="{Binding SelectedRequest}"
+                IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Copy nick" Command="{Binding OnCopyNickCommand}" />
+            <MenuItem Header="Copy IP address" Command="{Binding OnCopyIpCommand}" />
+            <MenuItem Header="Copy file path" Command="{Binding OnCopyPathCommand}" />
+            <MenuItem Header="Open file location" Command="{Binding OnOpenLocationCommand}" />
+            <Separator />
+            <MenuItem Header="Allow this user" Command="{Binding OnAllowUserCommand}" />
+            <MenuItem Header="Block this user…" Command="{Binding OnBlockUserCommand}" />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Time" Width="105" Binding="{Binding TimeText}" SortMemberPath="StartedAt" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTextColumn Header="User" Width="115" Binding="{Binding Nick}" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTextColumn Header="Hub" Width="115" Binding="{Binding HubName}" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTextColumn Header="IP address" Width="115" Binding="{Binding Ip}" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTextColumn Header="Client" Width="150" Binding="{Binding Client}" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTemplateColumn Header="File" Width="*" MinWidth="200" SortMemberPath="FileName">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:UploadRecordRowViewModel">
+                <TextBlock Text="{Binding FileName}" ToolTip.Tip="{Binding LocationText}" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Sent" Width="100" Binding="{Binding SentText}" SortMemberPath="BytesSent" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTextColumn Header="Speed" Width="95" Binding="{Binding SpeedText}" SortMemberPath="AverageSpeed" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTextColumn Header="Took" Width="90" Binding="{Binding DurationText}" x:DataType="vm:UploadRecordRowViewModel" />
+          <DataGridTemplateColumn Header="Result" Width="105" SortMemberPath="ResultText">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:UploadRecordRowViewModel">
+                <TextBlock Text="{Binding ResultText}" Margin="12,0" VerticalAlignment="Center"
+                           Classes.success="{Binding IsSuccess}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <DataGrid x:Name="FilesGrid" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}"
+                IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Copy file path" Command="{Binding OnCopyPathCommand}" />
+            <MenuItem Header="Open file location" Command="{Binding OnOpenLocationCommand}" />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="File" Width="2*" Binding="{Binding Name}" x:DataType="vm:UploadFileStatViewModel" />
+          <DataGridTextColumn Header="Location" Width="3*" Binding="{Binding LocationText}" x:DataType="vm:UploadFileStatViewModel" />
+          <DataGridTextColumn Header="Requests" Width="90" Binding="{Binding Requests}" x:DataType="vm:UploadFileStatViewModel" />
+          <DataGridTextColumn Header="Completed" Width="100" Binding="{Binding Completed}" x:DataType="vm:UploadFileStatViewModel" />
+          <DataGridTextColumn Header="Users" Width="80" Binding="{Binding UserCount}" x:DataType="vm:UploadFileStatViewModel" />
+          <DataGridTextColumn Header="Sent" Width="100" Binding="{Binding BytesSentText}" SortMemberPath="BytesSent" x:DataType="vm:UploadFileStatViewModel" />
+          <DataGridTextColumn Header="Last request" Width="130" Binding="{Binding LastRequestText}" SortMemberPath="LastRequest" x:DataType="vm:UploadFileStatViewModel" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <DataGrid x:Name="UsersGrid" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
+                IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Copy nick" Command="{Binding OnCopyNickCommand}" />
+            <MenuItem Header="Copy IP address" Command="{Binding OnCopyIpCommand}" />
+            <Separator />
+            <MenuItem Header="Allow this user" Command="{Binding OnAllowUserCommand}" />
+            <MenuItem Header="Block this user…" Command="{Binding OnBlockUserCommand}" />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="User" Width="2*" Binding="{Binding Nick}" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="Hub" Width="2*" Binding="{Binding HubName}" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="IP address" Width="140" Binding="{Binding IpText}" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="Client" Width="2*" Binding="{Binding Client}" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="Requests" Width="90" Binding="{Binding Requests}" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="Files" Width="70" Binding="{Binding FileCount}" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="Sent" Width="100" Binding="{Binding BytesSentText}" SortMemberPath="BytesSent" x:DataType="vm:UploadUserStatViewModel" />
+          <DataGridTextColumn Header="Last seen" Width="130" Binding="{Binding LastSeenText}" SortMemberPath="LastSeen" x:DataType="vm:UploadUserStatViewModel" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Panel>
+  </DockPanel>
+</UserControl>

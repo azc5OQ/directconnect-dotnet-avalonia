@@ -1,0 +1,278 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.LocalSettingsView"
+             x:DataType="vm:LocalSettingsViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding OnSaveCommand}" />
+  </UserControl.KeyBindings>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header" IsVisible="False">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="title" Text="Settings" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="Look and layout of this window, and what the client keeps on this computer. Nothing here is sent to hubs. A change of the look shows in the window at once as a preview. Save keeps the changes, and closing the client without Save drops them. Blocking, allowing and deleting apply at once." />
+      </StackPanel>
+    </Border>
+    <Grid ColumnDefinitions="Auto,*">
+      <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0" Background="{DynamicResource SurfaceBrush}" IsVisible="False">
+        <ListBox Classes="sectionNav" ItemsSource="{Binding Sections}" SelectedIndex="{Binding SelectedSectionIndex}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SettingsSection">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Data="{Binding IconKey, Converter={StaticResource IconConverter}}" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Bottom" Padding="28,10" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0" IsVisible="False">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource WarningBrush}" IsVisible="{Binding HasUnsavedChanges}" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SaveStateText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="2" Content="Discard changes" Margin="0,0,8,0" Command="{Binding OnDiscardCommand}" IsEnabled="{Binding HasUnsavedChanges}" />
+          <Button Grid.Column="3" Classes="accent" Content="Save" MinWidth="96" Command="{Binding OnSaveCommand}" ToolTip.Tip="Save (Ctrl+S)" />
+        </Grid>
+      </Border>
+      <ScrollViewer>
+        <Panel>
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+            <TextBlock Classes="sectionTitle" Text="Theme" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Colors of the whole window." />
+            <TextBlock Classes="fieldLabel" Text="Theme" />
+            <ComboBox ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" />
+            <TextBlock Classes="fieldLabel" Text="Accent color as #RRGGBB (empty uses the theme accent)" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding AccentColor}" PlaceholderText="#4C8DFF" />
+              <Button Grid.Column="1" Content="Reset" Margin="8,0,0,0" Command="{Binding OnResetAccentCommand}" />
+            </Grid>
+            <CheckBox Content="Compact lists and controls" IsChecked="{Binding IsCompact}" Margin="0,14,0,0" />
+            <TextBlock Classes="fieldLabel" Text="Control style" Margin="0,18,0,4" />
+            <ComboBox ItemsSource="{Binding ControlStyles}" SelectedItem="{Binding ControlStyle}" HorizontalAlignment="Stretch" />
+            <TextBlock Classes="caption" Text="{Binding ControlStyleNotice}" TextWrapping="Wrap" Margin="0,6,0,0" />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+            <TextBlock Classes="sectionTitle" Text="Size" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Scales every part of the window, including text, icons and controls." />
+            <TextBlock Classes="fieldLabel" Text="Interface size (Ctrl+= larger, Ctrl+- smaller, Ctrl+0 normal)" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <Slider Minimum="0.5" Maximum="2" Value="{Binding UiScale}" TickFrequency="0.05" IsSnapToTickEnabled="True" />
+              <TextBlock Grid.Column="1" Text="{Binding UiScaleText}" Width="52" TextAlignment="Right" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Content="100 %" Margin="8,0,0,0" Command="{Binding OnResetSizeCommand}" />
+            </Grid>
+            <TextBlock Classes="fieldLabel" Text="Chat font size" />
+            <Grid ColumnDefinitions="*,Auto">
+              <Slider Minimum="10" Maximum="20" Value="{Binding ChatFontSize}" TickFrequency="1" IsSnapToTickEnabled="True" />
+              <TextBlock Grid.Column="1" Text="{Binding ChatFontSize}" Width="30" TextAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+            <TextBlock Classes="sectionTitle" Text="Fonts" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Pick a font that covers the scripts used on your hubs. The sample below shows whether it does." />
+            <TextBlock Classes="fieldLabel" Text="Interface font" />
+            <ComboBox ItemsSource="{Binding UiFonts}" SelectedItem="{Binding SelectedUiFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="360">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FontOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="fieldLabel" Text="Chat font" />
+            <ComboBox ItemsSource="{Binding ChatFonts}" SelectedItem="{Binding SelectedChatFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="360">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FontOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="fieldLabel" Text="Sample" />
+            <Border Classes="pill" Padding="10,8" CornerRadius="6">
+              <TextBlock Text="{Binding FontSample}" TextWrapping="Wrap" FontFamily="{DynamicResource ChatFontFamily}" FontSize="{DynamicResource ChatFontSize}" />
+            </Border>
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}">
+            <TextBlock Classes="sectionTitle" Text="Hub chat" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10" Text="Status lines that appear in hub chat. Hidden lines are still in the log window." />
+            <CheckBox Content="Connection status (connecting, logged in, disconnected)" IsChecked="{Binding ChatShowConnectionStatus}" />
+            <CheckBox Content="Messages from the hub and login errors" IsChecked="{Binding ChatShowHubMessages}" />
+            <CheckBox Content="Text encoding notices" IsChecked="{Binding ChatShowEncodingNotices}" />
+            <CheckBox Content="Users joining and leaving" IsChecked="{Binding ShowJoinsAndParts}" />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=4}">
+            <TextBlock Classes="sectionTitle" Text="Layout" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
+                       Text="Rearrange mode marks the areas you can move with a yellow dashed border. Drag an area's yellow handle onto another area to swap them. Ctrl+Shift+R turns the mode on and off." />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="accent" Content="Rearrange layout" Command="{Binding OnRearrangeCommand}" />
+              <Button Content="Reset layout" Command="{Binding OnResetLayoutCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=5}">
+            <TextBlock Classes="sectionTitle" Text="Upload history" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="The upload history records who downloaded which of your shared files: nick, hub, IP address, client, bytes sent and speed. It stays on this computer and is never sent anywhere. Recording is off until you turn it on." />
+            <CheckBox Content="Record uploads in the upload history" IsChecked="{Binding KeepUploadHistory}" Margin="0,14,0,0" />
+            <TextBlock Classes="fieldLabel" Text="Keep entries for this many days (0 keeps them until you delete them)" />
+            <NumericUpDown Value="{Binding UploadHistoryDays}" Minimum="0" Maximum="3650" Increment="1" FormatString="0" Width="160" HorizontalAlignment="Left" />
+            <TextBlock Classes="fieldLabel" Text="Stored history" />
+            <TextBlock Classes="caption" Text="{Binding HistoryFileText}" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="Turning recording off keeps the entries already stored. Delete removes the history file from the disk." />
+            <Button Content="Delete upload history" Margin="0,12,0,0" Command="{Binding OnDeleteHistoryCommand}" IsVisible="{Binding !IsConfirmingDelete}" />
+            <Border Classes="card" Padding="14,10" Margin="0,12,0,0" IsVisible="{Binding IsConfirmingDelete}">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Delete every upload history entry from the disk? This cannot be undone." TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="danger" Content="Delete" Command="{Binding OnConfirmDeleteCommand}" />
+                  <Button Content="Cancel" Command="{Binding OnCancelDeleteCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,16,0,0"
+                       Text="The speed graph on the Uploads page is kept in memory only and is gone when the client closes. The log file has its own settings in Settings, Log." />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=6}">
+            <TextBlock Classes="sectionTitle" Text="Secure delete" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Downloaded files are never just deleted. The client overwrites them with random data first and deletes them afterwards. This holds for files you delete on the Downloads page, for partial files of downloads you remove from the queue and for downloads that fail their TTH check." />
+            <TextBlock Classes="fieldLabel" Text="Random overwrites before a file is deleted. The delete dialog starts with this number and you can change it there." />
+            <RadioButton GroupName="WipePasses" Content="1 overwrite (default, fast)" IsChecked="{Binding IsWipeOnePass}" />
+            <RadioButton GroupName="WipePasses" Content="2 overwrites" IsChecked="{Binding IsWipeTwoPasses}" />
+            <RadioButton GroupName="WipePasses" Content="3 overwrites" IsChecked="{Binding IsWipeThreePasses}" />
+            <TextBlock Classes="fieldLabel" Text="Download folder" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Wipes every finished and partial file in the download folder, and on request the file lists of users you browsed." />
+            <Button Content="Wipe the download folder…" Margin="0,8,0,0" Command="{Binding OnWipeDownloadsCommand}" HorizontalAlignment="Left" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,16,0,0"
+                       Text="Solid state drives, memory cards, copy-on-write file systems, snapshots and backups can keep older copies of a file in places an overwrite cannot reach. Full disk encryption protects those copies too." />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=7}">
+            <TextBlock Classes="sectionTitle" Text="Country flags" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="A flag to the right of a nick in the user list shows the country of the user's IP address." />
+            <Border Classes="card" Padding="12,10" Margin="0,10,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Width="16" Height="16" Data="{DynamicResource IconShield}" VerticalAlignment="Top" />
+                <TextBlock TextWrapping="Wrap" MaxWidth="560"
+                           Text="The country is looked up offline, on this device, in a database file. No IP address is sent to any service, and flags work without internet access." />
+              </StackPanel>
+            </Border>
+            <CheckBox Content="Show country flags next to nicks" IsChecked="{Binding ShowCountryFlags}" Margin="0,10,0,0" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="ADC hubs send the IP address of users in active mode to everyone. NMDC hubs send IP addresses only when the hub owner allows it, and many send them to operators only. The client also keeps the address of a user after a direct connection or a direct search reply. Users without a known address get no flag." />
+            <TextBlock Classes="fieldLabel" Text="Country database" />
+            <TextBlock Text="{Binding CountryDatabaseText}" TextWrapping="Wrap" />
+            <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <Button Content="Load your own database file…" Margin="0,0,8,8" Command="{Binding OnLoadCountryDatabaseCommand}" />
+              <Button Content="Use the built-in database" Margin="0,0,8,8" Command="{Binding OnUseBuiltInCountryDatabaseCommand}"
+                      IsEnabled="{Binding IsCountryDatabaseLoadedFile}" />
+            </WrapPanel>
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Address ranges move between networks and countries every month, so a newer file is more accurate. Any MaxMind DB country file (.mmdb) works, for example GeoLite2 Country from maxmind.com or IP to Country Lite from db-ip.com. The app keeps a copy in its data folder and uses it until you switch back." />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,16,0,0"
+                       Text="This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. The flags come from country-flag-icons by catamphetamine under the MIT license." />
+          </StackPanel>
+
+          <StackPanel Classes="settingsSection" IsVisible="{Binding SelectedSectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=8}">
+            <TextBlock Classes="sectionTitle" Text="Access" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       Text="Who can open your file list and download your shared files. The lists stay on this computer." />
+            <TextBlock Classes="fieldLabel" Text="Who may browse and download" />
+            <RadioButton GroupName="AccessMode" IsChecked="{Binding IsEveryoneMode}">
+              <StackPanel>
+                <TextBlock Text="Everyone, except blocked users" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="The usual way on Direct Connect." />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton GroupName="AccessMode" IsChecked="{Binding IsAllowedOnlyMode}" Margin="0,4,0,0">
+              <StackPanel>
+                <TextBlock Text="Only allowed users" />
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="Everyone else gets no file list and no files until you allow them. Switching to this mode stops running uploads to users who are not allowed. Their requests show under Refused requests, where you can allow them." />
+              </StackPanel>
+            </RadioButton>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="Allow and block users from the context menu of the user list on a hub page, of the upload history and of the transfers panel. Blocking always applies, in both modes." />
+
+            <TextBlock Classes="fieldLabel" Text="Allowed users" Margin="0,16,0,4" />
+            <TextBlock Classes="caption" Text="Nobody is on the allowed list." IsVisible="{Binding !HasAllowedUsers}" />
+            <ItemsControl ItemsSource="{Binding AllowedUsers}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccessEntryRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Nick}" FontWeight="SemiBold" />
+                      <TextBlock Classes="caption" Text="{Binding DetailText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Remove" Command="{Binding OnRemoveCommand}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="fieldLabel" Text="Blocked users" Margin="0,16,0,4" />
+            <TextBlock Classes="caption" Text="Nobody is blocked." IsVisible="{Binding !HasBlockedUsers}" />
+            <ItemsControl ItemsSource="{Binding BlockedUsers}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccessEntryRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Nick}" FontWeight="SemiBold" />
+                      <TextBlock Classes="caption" Text="{Binding DetailText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Unblock" Command="{Binding OnRemoveCommand}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="fieldLabel" Text="Files blocked until the app closes" Margin="0,16,0,4" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="No file is blocked. Block this transfer in the transfers panel adds one." IsVisible="{Binding !HasBlockedFiles}" />
+            <ItemsControl ItemsSource="{Binding BlockedFiles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BlockedFileRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" />
+                      <TextBlock Classes="caption" Text="{Binding DetailText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Allow again" Command="{Binding OnAllowCommand}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,4">
+              <TextBlock Classes="fieldLabel" Text="Refused requests since the app started" VerticalAlignment="Center" Margin="0" />
+              <Button Grid.Column="1" Content="Clear" Command="{Binding OnClearRefusalsCommand}" IsEnabled="{Binding HasRefusals}" />
+            </Grid>
+            <TextBlock Classes="caption" Text="No request was refused." IsVisible="{Binding !HasRefusals}" />
+            <ItemsControl ItemsSource="{Binding Refusals}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RefusedRequestRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,3">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Nick}" FontWeight="SemiBold" />
+                      <TextBlock Classes="caption" Text="{Binding DetailText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Allow" Command="{Binding OnAllowCommand}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <Button Grid.Column="2" Content="Block…" Command="{Binding OnBlockCommand}" IsEnabled="{Binding CanBlock}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Panel>
+      </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,55 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="Internal">
+    <!--
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/Button_RepeatButton_ToggleButton.axaml" />
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/RadioButton.axaml" />
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ButtonSpinner.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ProgressBar.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/CheckBox.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/HeaderedContentControl.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ListBox.axaml" />
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ListBoxItem.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/Menu.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/NumericUpDown.axaml" />
+                <!--
+                -->
+                <!-- RepeatButton -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ScrollBar.axaml" />
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ScrollViewer.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/TabControl.axaml" />
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/TabItem.axaml" />
+                <!--
+                -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/TextBox.axaml" />
+                <!-- ToggleButton -->
+                <ResourceInclude Source="avares://DcAvalonia/Themes/Aero/ControlStyles/ToggleSwitch.axaml" />
+                <!--
+                -->
+                        <!--
+                <!- -  ManagedFileChooser comes last because it uses (and overrides) styles for a multitude of other controls...the dialogs were originally UserControls, after all  - ->
+                -->
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

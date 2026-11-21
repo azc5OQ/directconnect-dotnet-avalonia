@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:views="using:DcAvalonia.App.Views"
+             x:Class="DcAvalonia.App.Views.FileBrowserTabView"
+             x:DataType="vm:FileBrowserTabViewModel">
+  <!-- The sizes of the file icons come from resources of the content panel, which change with the icon size slider. They are set in
+       styles, because a dynamic resource set on the element itself does not take effect against the 16 x 16 of the style Path.icon. -->
+  <UserControl.Styles>
+    <Style Selector="Path.icon.smallFileIcon">
+      <Setter Property="Width" Value="{DynamicResource FileIconSmallSize}" />
+      <Setter Property="Height" Value="{DynamicResource FileIconSmallSize}" />
+    </Style>
+    <Style Selector="Path.icon.largeFileIcon">
+      <Setter Property="Width" Value="{DynamicResource FileIconLargeSymbolSize}" />
+      <Setter Property="Height" Value="{DynamicResource FileIconLargeSymbolSize}" />
+    </Style>
+    <Style Selector="Path.icon.tileFileIcon">
+      <Setter Property="Width" Value="{DynamicResource FileIconTileSymbolSize}" />
+      <Setter Property="Height" Value="{DynamicResource FileIconTileSymbolSize}" />
+    </Style>
+    <Style Selector="Path.icon.detailsFileIcon">
+      <Setter Property="Width" Value="{DynamicResource FileIconDetailsSize}" />
+      <Setter Property="Height" Value="{DynamicResource FileIconDetailsSize}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="RowsPanel">
+      <WrapPanel Orientation="Horizontal" />
+    </ItemsPanelTemplate>
+    <ItemsPanelTemplate x:Key="ColumnsPanel">
+      <WrapPanel Orientation="Vertical" />
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="SmallIconTemplate" x:DataType="vm:FileListEntryViewModel">
+      <StackPanel Orientation="Horizontal" Spacing="8" Width="{DynamicResource FileIconSmallItemWidth}" ToolTip.Tip="{Binding Name}">
+        <Path Classes="icon smallFileIcon"
+              Data="{Binding IconKey, Converter={StaticResource IconConverter}}" Stroke="{Binding IconBrush}" />
+        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="192" VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LargeIconTemplate" x:DataType="vm:FileListEntryViewModel">
+      <StackPanel Width="{DynamicResource FileIconLargeItemWidth}" Spacing="6" ToolTip.Tip="{Binding TileDetailText}">
+        <Border Width="{DynamicResource FileIconLargeBoxSize}" Height="{DynamicResource FileIconLargeBoxSize}" CornerRadius="{DynamicResource FileIconLargeCornerRadius}"
+                Background="{Binding IconBackground}" HorizontalAlignment="Center">
+          <Path Classes="icon largeFileIcon" StrokeThickness="1.8"
+                Data="{Binding IconKey, Converter={StaticResource IconConverter}}" Stroke="{Binding IconBrush}" />
+        </Border>
+        <TextBlock Text="{Binding Name}" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:FileListEntryViewModel">
+      <Grid ColumnDefinitions="Auto,*" Width="{DynamicResource FileIconTileItemWidth}" ToolTip.Tip="{Binding Name}">
+        <Border Width="{DynamicResource FileIconTileBoxSize}" Height="{DynamicResource FileIconTileBoxSize}" CornerRadius="{DynamicResource FileIconTileCornerRadius}"
+                Background="{Binding IconBackground}">
+          <Path Classes="icon tileFileIcon" StrokeThickness="1.7"
+                Data="{Binding IconKey, Converter={StaticResource IconConverter}}" Stroke="{Binding IconBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+          <TextBlock Classes="caption" Text="{Binding TileDetailText}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="iconButton" Command="{Binding OnBackCommand}" IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Back (Alt+Left)">
+            <Path Classes="icon" Data="{DynamicResource IconBack}" />
+          </Button>
+          <Button Classes="iconButton" Command="{Binding OnForwardCommand}" IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Forward (Alt+Right)">
+            <Path Classes="icon" Data="{DynamicResource IconForward}" />
+          </Button>
+          <Button Classes="iconButton" Command="{Binding OnUpCommand}" IsEnabled="{Binding CanGoUp}" ToolTip.Tip="Up to the parent folder (Alt+Up)">
+            <Path Classes="icon" Data="{DynamicResource IconUp}" />
+          </Button>
+        </StackPanel>
+
+        <Border Grid.Column="1" Classes="pathBox" Margin="8,0">
+          <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Breadcrumbs}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BreadcrumbItem">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Classes="icon" Width="10" Height="10" Data="{DynamicResource IconForward}" IsVisible="{Binding HasSeparator}" Margin="2,0" />
+                    <!-- A TextBlock, because a Button shows text content as access key text and hides each underscore of a name. -->
+                    <Button Classes="crumb"
+                            Command="{Binding $parent[ItemsControl].((vm:FileBrowserTabViewModel)DataContext).OnNavigateCrumbCommand}"
+                            CommandParameter="{Binding}">
+                      <TextBlock Text="{Binding Title}" />
+                    </Button>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+
+        <TextBox Grid.Column="2" Width="210" Text="{Binding FilterText}" PlaceholderText="Filter this folder" VerticalAlignment="Center">
+          <TextBox.InnerLeftContent>
+            <Path Classes="icon" Width="13" Height="13" Margin="8,0,0,0" Data="{DynamicResource IconSearch}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
+                    ToolTip.Tip="Icon size. Ctrl and the mouse wheel over the files change it too.">
+          <Path Classes="icon" Width="11" Height="11" Data="{DynamicResource IconLargeIcons}" />
+          <Slider Width="110" Minimum="50" Maximum="250" SmallChange="10" LargeChange="50" TickFrequency="10" IsSnapToTickEnabled="True"
+                  Value="{Binding IconSize}" VerticalAlignment="Center" />
+          <Path Classes="icon" Width="18" Height="18" Data="{DynamicResource IconLargeIcons}" />
+          <TextBlock Classes="caption" Text="{Binding IconSizeText}" MinWidth="40" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
+          <Button Classes="iconButton" Classes.active="{Binding IsLargeIcons}" Command="{Binding OnSetViewModeCommand}" CommandParameter="LargeIcons" ToolTip.Tip="Large icons (Ctrl+Shift+1)">
+            <Path Classes="icon" Data="{DynamicResource IconLargeIcons}" />
+          </Button>
+          <Button Classes="iconButton" Classes.active="{Binding IsSmallIcons}" Command="{Binding OnSetViewModeCommand}" CommandParameter="SmallIcons" ToolTip.Tip="Small icons (Ctrl+Shift+2)">
+            <Path Classes="icon" Data="{DynamicResource IconSmallIcons}" />
+          </Button>
+          <Button Classes="iconButton" Classes.active="{Binding IsList}" Command="{Binding OnSetViewModeCommand}" CommandParameter="List" ToolTip.Tip="List (Ctrl+Shift+3)">
+            <Path Classes="icon" Data="{DynamicResource IconListView}" />
+          </Button>
+          <Button Classes="iconButton" Classes.active="{Binding IsDetails}" Command="{Binding OnSetViewModeCommand}" CommandParameter="Details" ToolTip.Tip="Details (Ctrl+Shift+4)">
+            <Path Classes="icon" Data="{DynamicResource IconDetails}" />
+          </Button>
+          <Button Classes="iconButton" Classes.active="{Binding IsTiles}" Command="{Binding OnSetViewModeCommand}" CommandParameter="Tiles" ToolTip.Tip="Tiles (Ctrl+Shift+5)">
+            <Path Classes="icon" Data="{DynamicResource IconTiles}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Padding="12,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+      <TextBlock Classes="caption" Text="{Binding StatusText}" />
+    </Border>
+
+    <Panel x:Name="ContentPanel" Background="Transparent">
+      <!-- Pixel sizes of the icons at 100 %. FileBrowserTabView.ApplyIconSize replaces them when the icon size changes. -->
+      <Panel.Resources>
+        <x:Double x:Key="FileIconSmallSize">16</x:Double>
+        <x:Double x:Key="FileIconSmallItemWidth">220</x:Double>
+        <x:Double x:Key="FileIconLargeBoxSize">64</x:Double>
+        <x:Double x:Key="FileIconLargeSymbolSize">34</x:Double>
+        <CornerRadius x:Key="FileIconLargeCornerRadius">14</CornerRadius>
+        <x:Double x:Key="FileIconLargeItemWidth">108</x:Double>
+        <x:Double x:Key="FileIconTileBoxSize">44</x:Double>
+        <x:Double x:Key="FileIconTileSymbolSize">24</x:Double>
+        <CornerRadius x:Key="FileIconTileCornerRadius">10</CornerRadius>
+        <x:Double x:Key="FileIconTileItemWidth">270</x:Double>
+        <x:Double x:Key="FileIconDetailsSize">15</x:Double>
+      </Panel.Resources>
+      <Border ZIndex="10" Classes="card" Padding="22,14" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" IsHitTestVisible="False">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <views:LoadingSpinner Width="24" Height="24" VerticalAlignment="Center" />
+          <TextBlock Text="Loading the folder" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Panel.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Open" InputGesture="Enter" Command="{Binding OnOpenCommand}" FontWeight="SemiBold" />
+          <MenuItem Header="Open in new tab" Command="{Binding OnOpenInNewTabCommand}" IsVisible="{Binding HasFolderSelected}" />
+          <Separator />
+          <MenuItem Header="Download" Command="{Binding OnDownloadCommand}">
+            <MenuItem.Icon>
+              <Path Classes="icon" Data="{DynamicResource IconDownload}" />
+            </MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Download to…" Command="{Binding OnDownloadToCommand}" />
+          <MenuItem Header="Download this folder" Command="{Binding OnDownloadFolderCommand}" />
+          <Separator />
+          <MenuItem Header="Search for other sources" Command="{Binding OnSearchSourcesCommand}" IsVisible="{Binding HasFileSelected}">
+            <MenuItem.Icon>
+              <Path Classes="icon" Data="{DynamicResource IconSearch}" />
+            </MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Copy magnet link" Command="{Binding OnCopyMagnetCommand}" IsVisible="{Binding HasFileSelected}">
+            <MenuItem.Icon>
+              <Path Classes="icon" Data="{DynamicResource IconLink}" />
+            </MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Copy name" Command="{Binding OnCopyNameCommand}">
+            <MenuItem.Icon>
+              <Path Classes="icon" Data="{DynamicResource IconCopy}" />
+            </MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Copy path" Command="{Binding OnCopyPathCommand}" />
+          <Separator />
+          <MenuItem Header="Properties" InputGesture="Alt+Enter" Command="{Binding OnPropertiesCommand}">
+            <MenuItem.Icon>
+              <Path Classes="icon" Data="{DynamicResource IconInfo}" />
+            </MenuItem.Icon>
+          </MenuItem>
+        </ContextMenu>
+      </Panel.ContextMenu>
+
+      <DataGrid x:Name="DetailsGrid" ItemsSource="{Binding Entries}" SelectionMode="Extended" IsVisible="{Binding IsDetails}">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="Name" Width="3*" SortMemberPath="SortKey">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:FileListEntryViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                  <Path Classes="icon detailsFileIcon"
+                        Data="{Binding IconKey, Converter={StaticResource IconConverter}}" Stroke="{Binding IconBrush}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Type" Width="110" Binding="{Binding TypeText}" x:DataType="vm:FileListEntryViewModel" />
+          <DataGridTextColumn Header="Size" Width="100" Binding="{Binding SizeText}" SortMemberPath="Size" x:DataType="vm:FileListEntryViewModel" />
+          <DataGridTextColumn Header="TTH" Width="2*" Binding="{Binding Tth}" x:DataType="vm:FileListEntryViewModel" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <ListBox x:Name="ItemsList" Classes="explorer" ItemsSource="{Binding Entries}" SelectionMode="Multiple" IsVisible="{Binding IsItemsView}" />
+
+      <TextBlock Classes="caption" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+
+      <Border x:Name="PropertiesOverlay" Background="#66000000" IsVisible="{Binding IsPropertiesOpen}" PointerPressed="OnOverlayPressed">
+        <Border Classes="card" Width="460" Padding="20,16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                BoxShadow="0 8 32 0 #55000000" DataContext="{Binding PropertiesEntry}" x:DataType="vm:FileListEntryViewModel">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Width="44" Height="44" CornerRadius="10" Background="{Binding IconBackground}">
+                <Path Classes="icon" Width="24" Height="24" StrokeThickness="1.7" Data="{Binding IconKey, Converter={StaticResource IconConverter}}" Stroke="{Binding IconBrush}" />
+              </Border>
+              <SelectableTextBlock Grid.Column="1" Margin="12,0,0,0" Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,12,0,0">
+              <TextBlock Classes="fieldLabel" Margin="0,4" Text="Type" />
+              <SelectableTextBlock Grid.Column="1" Margin="0,4" Text="{Binding TypeText}" />
+              <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0,4" Text="Size" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Margin="0,4" Text="{Binding ExactSizeText}" />
+              <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0,4" Text="Location" />
+              <SelectableTextBlock Grid.Row="2" Grid.Column="1" Margin="0,4" Text="{Binding VirtualPath}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="3" Classes="fieldLabel" Margin="0,4" Text="Contents" IsVisible="{Binding IsFolder}" />
+              <SelectableTextBlock Grid.Row="3" Grid.Column="1" Margin="0,4" Text="{Binding ContentsText}" IsVisible="{Binding IsFolder}" />
+              <TextBlock Grid.Row="4" Classes="fieldLabel" Margin="0,4" Text="TTH" IsVisible="{Binding HasTth}" />
+              <SelectableTextBlock Grid.Row="4" Grid.Column="1" Margin="0,4" Text="{Binding Tth}" IsVisible="{Binding HasTth}" TextWrapping="Wrap"
+                                   FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="12" />
+            </Grid>
+            <Button Content="Close" HorizontalAlignment="Right" Margin="0,12,0,0" IsDefault="True"
+                    Command="{Binding $parent[UserControl].((vm:FileBrowserTabViewModel)DataContext).OnClosePropertiesCommand}" />
+          </StackPanel>
+        </Border>
+      </Border>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DcAvalonia.Core/DcAvalonia.Core.csproj" />
+    <Project Path="src/DcAvalonia.App/DcAvalonia.App.csproj" />
+  </Folder>
+</Solution>

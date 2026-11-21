@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DC++ Avalonia
+GenericName=Direct Connect client
+Comment=Chat, search and share files on Direct Connect hubs
+Exec=DcAvalonia %u
+Icon=dcavalonia
+Terminal=false
+Categories=Network;FileTransfer;P2P;
+StartupWMClass=DcAvalonia
+MimeType=x-scheme-handler/dchub;x-scheme-handler/nmdc;x-scheme-handler/nmdcs;x-scheme-handler/adc;x-scheme-handler/adcs;x-scheme-handler/magnet;

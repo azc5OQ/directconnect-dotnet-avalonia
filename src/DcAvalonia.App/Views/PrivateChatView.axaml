@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.PrivateChatView"
+             x:DataType="vm:PrivateChatViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Classes="title" Text="{Binding Title}" />
+            <Ellipse Classes="status" Classes.online="{Binding IsOnline}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="caption" Text="{Binding Subtitle}" />
+          <TextBlock Classes="caption" Text="{Binding TransportText}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="toolbar" Command="{Binding OnBrowseFilesCommand}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="icon" Data="{DynamicResource IconFileList}" />
+            <TextBlock Text="Browse files" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+    <Grid RowDefinitions="*,Auto">
+      <ListBox x:Name="ChatList" Classes="chat" ItemsSource="{Binding Messages}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ChatLineViewModel">
+            <Border Classes="chatLine">
+              <Grid ColumnDefinitions="46,Auto,*">
+                <TextBlock Classes="caption" Text="{Binding TimeText}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                <TextBlock Grid.Column="1" Text="{Binding NickText}" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Top"
+                           FontSize="{DynamicResource ChatFontSize}" FontFamily="{DynamicResource ChatFontFamily}"
+                           Foreground="{Binding Nick, Converter={StaticResource NickColorConverter}}" IsVisible="{Binding HasNick}" />
+                <TextBlock Grid.Column="2" Classes.chatStatus="{Binding IsStatus}" Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource ChatFontSize}" FontFamily="{DynamicResource ChatFontFamily}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="14,6,14,14">
+        <TextBox x:Name="InputBox" Classes="chatInput" Text="{Binding InputText}" PlaceholderText="Private message">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding OnSendCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Classes="accent" Margin="8,0,0,0" Padding="12,10" Command="{Binding OnSendCommand}" ToolTip.Tip="Send">
+          <Path Classes="icon" Data="{DynamicResource IconSend}" />
+        </Button>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>

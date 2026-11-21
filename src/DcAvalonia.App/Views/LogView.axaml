@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.LogView"
+             x:DataType="vm:LogWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.logLine">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="SelectableTextBlock.logLine">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.level">
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.level.warning">
+      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.level.error">
+      <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+    <Style Selector="TextBlock.level.debug">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.debug">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.log ListBoxItem">
+      <Setter Property="Padding" Value="12,1" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ListBox.log ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.flat">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border x:Name="Header" DockPanel.Dock="Top" Background="Transparent" Padding="12,6"
+            BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Path Classes="icon" Data="{DynamicResource IconLog}" />
+          <TextBlock Text="Log" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Classes="caption" Text="{Binding CountText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBox Grid.Column="1" Text="{Binding FilterText}" PlaceholderText="Filter" Margin="12,0,8,0" MinHeight="28" Padding="8,3" Cursor="IBeam" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding SelectedLevel}" MinHeight="28" Width="170" Cursor="Arrow">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LogLevelOption">
+              <TextBlock Text="{Binding DisplayName}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Slider x:Name="OpacitySlider" Grid.Column="3" Width="90" Minimum="0.3" Maximum="1" Value="{Binding BackgroundOpacity}" Margin="10,-6,4,-6" VerticalAlignment="Center" ToolTip.Tip="Background opacity" Cursor="Arrow" />
+        <ToggleButton x:Name="TopmostToggle" Grid.Column="4" Classes="flat" IsChecked="{Binding IsTopmost}" ToolTip.Tip="Keep above other windows" Cursor="Arrow">
+          <Path Classes="icon" Data="{DynamicResource IconPin}" />
+        </ToggleButton>
+        <ToggleButton Grid.Column="5" Classes="flat" IsChecked="{Binding IsPaused}" ToolTip.Tip="Pause new lines" Cursor="Arrow">
+          <Path Classes="icon" Data="{DynamicResource IconPause}" />
+        </ToggleButton>
+        <Button Grid.Column="6" Classes="iconButton" Command="{Binding OnCopyAllCommand}" ToolTip.Tip="Copy visible lines" Cursor="Arrow">
+          <Path Classes="icon" Data="{DynamicResource IconCopy}" />
+        </Button>
+        <Button Grid.Column="7" Classes="iconButton" Command="{Binding OnClearCommand}" ToolTip.Tip="Clear the window" Cursor="Arrow">
+          <Path Classes="icon" Data="{DynamicResource IconTrash}" />
+        </Button>
+        <Button Grid.Column="8" Classes="iconButton" Command="{Binding OnCloseCommand}" ToolTip.Tip="Close (Ctrl+L)" Cursor="Arrow">
+          <Path Classes="icon" Data="{DynamicResource IconClose}" />
+        </Button>
+      </Grid>
+    </Border>
+    <Grid>
+      <ListBox x:Name="EntriesList" Classes="log" ItemsSource="{Binding Entries}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LogEntryViewModel">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*" ToolTip.Tip="{Binding Source}">
+              <TextBlock Classes="logLine caption" Text="{Binding TimeText}" Margin="0,0,10,0" VerticalAlignment="Top" />
+              <TextBlock Grid.Column="1" Classes="logLine level" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" Classes.debug="{Binding IsDebug}"
+                         Text="{Binding LevelText}" Margin="0,0,10,0" VerticalAlignment="Top" />
+              <TextBlock Grid.Column="2" Classes="logLine caption" Text="{Binding CategoryText}" Width="70" Margin="0,0,8,0" VerticalAlignment="Top" />
+              <SelectableTextBlock Grid.Column="3" Classes="logLine" Classes.error="{Binding IsError}" Classes.debug="{Binding IsDebug}" Text="{Binding Message}" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Border x:Name="ResizeGrip" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" Margin="0,0,2,2">
+        <Path Classes="icon" Width="12" Height="12" Data="{DynamicResource IconGrip}" />
+      </Border>
+      <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="12,0,0,6" Spacing="6">
+        <Button Classes="iconButton" Command="{Binding OnOpenFolderCommand}" ToolTip.Tip="Open the folder with the log file" Padding="4">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="icon" Width="13" Height="13" Data="{DynamicResource IconFolder}" />
+            <TextBlock Classes="caption" Text="Log folder" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

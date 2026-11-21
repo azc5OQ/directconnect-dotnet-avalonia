@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:settings="using:DcAvalonia.Core.Settings"
+             x:Class="DcAvalonia.App.Views.FavoriteHubsView"
+             x:DataType="vm:FavoriteHubsViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="Favorite hubs" />
+          <TextBlock Classes="caption" Text="Hubs with their own nick, password and encoding. Auto-connect hubs open when the application starts." />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="toolbar" Command="{Binding OnNewCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconPlus}" />
+              <TextBlock Text="New" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar accent" Command="{Binding OnConnectCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconPlug}" />
+              <TextBlock Text="Connect" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="*,360">
+      <Grid RowDefinitions="*,Auto,Auto">
+        <DataGrid x:Name="FavoritesGrid" ItemsSource="{Binding Favorites}" SelectedItem="{Binding SelectedFavorite}">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Connect" Command="{Binding OnConnectCommand}" />
+              <MenuItem Header="Delete" Command="{Binding OnDeleteCommand}" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Name" Width="2*" Binding="{Binding Name}" x:DataType="settings:FavoriteHub" />
+            <DataGridTextColumn Header="Address" Width="2*" Binding="{Binding Address}" x:DataType="settings:FavoriteHub" />
+            <DataGridTextColumn Header="Nick" Width="*" Binding="{Binding Nick}" x:DataType="settings:FavoriteHub" />
+            <DataGridCheckBoxColumn Header="Auto" Width="60" Binding="{Binding AutoConnect}" x:DataType="settings:FavoriteHub" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Classes="secondary" Text="No favorites yet. Add hubs from Explore, from Recent hubs or with New." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Favorites.Count}" />
+        <Border Grid.Row="1" Classes="header" BorderThickness="0,1,0,1" Padding="16,8">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Recent hubs" FontWeight="SemiBold" />
+              <TextBlock Classes="caption" Text="Hubs you logged in to. They stay here when they leave the public hub lists." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="toolbar" Content="Remove" Command="{Binding OnRemoveRecentCommand}" />
+              <Button Classes="toolbar" Content="Add to favorites" Command="{Binding OnFavoriteRecentCommand}" />
+              <Button Classes="toolbar accent" Content="Connect" Command="{Binding OnConnectRecentCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <DataGrid x:Name="RecentGrid" Grid.Row="2" Height="220" ItemsSource="{Binding RecentHubs}" SelectedItem="{Binding SelectedRecent}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Name" Width="2*" Binding="{Binding Name}" x:DataType="settings:RecentHub" />
+            <DataGridTextColumn Header="Address" Width="2*" Binding="{Binding Address}" x:DataType="settings:RecentHub" />
+            <DataGridTextColumn Header="Last login" Width="140" Binding="{Binding LastConnected, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" x:DataType="settings:RecentHub" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+      <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1,0,0,0">
+        <ScrollViewer>
+          <StackPanel Margin="18,12">
+            <TextBlock Text="Hub details" FontWeight="SemiBold" FontSize="15" />
+            <TextBlock Classes="fieldLabel" Text="Name" />
+            <TextBox Text="{Binding EditName}" />
+            <TextBlock Classes="fieldLabel" Text="Address" />
+            <TextBox Text="{Binding EditAddress}" PlaceholderText="adcs://hub.example.com:1511" />
+            <TextBlock Classes="fieldLabel" Text="Description" />
+            <TextBox Text="{Binding EditDescription}" />
+            <TextBlock Classes="fieldLabel" Text="Nick (empty uses the nick from the settings)" />
+            <TextBox Text="{Binding EditNick}" />
+            <TextBlock Classes="fieldLabel" Text="Password" />
+            <TextBox Text="{Binding EditPassword}" PasswordChar="•" />
+            <TextBlock Classes="fieldLabel" Text="NMDC text encoding" />
+            <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding SelectedEncoding}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:EncodingOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <CheckBox Content="Connect when the application starts" IsChecked="{Binding EditAutoConnect}" Margin="0,12,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
+              <Button Classes="accent" Content="Save" Command="{Binding OnSaveCommand}" />
+              <Button Content="Delete" Command="{Binding OnDeleteCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

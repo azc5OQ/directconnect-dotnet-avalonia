@@ -1,0 +1,4 @@
+GeoLite2-Country.mmdb is the GeoLite2 Country database by MaxMind, built on 2026-03-20.
+This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com.
+The database is distributed under the GeoLite End User License Agreement:
+https://www.maxmind.com/en/geolite2/eula

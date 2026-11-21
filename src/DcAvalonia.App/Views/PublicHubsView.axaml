@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:views="using:DcAvalonia.App.Views"
+             x:Class="DcAvalonia.App.Views.PublicHubsView"
+             x:DataType="vm:PublicHubsViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="Explore hubs" />
+          <TextBlock Classes="caption" Text="{Binding StatusText}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="toolbar" Command="{Binding OnRefreshCommand}" ToolTip.Tip="Download the hub lists again">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconRefresh}" />
+              <TextBlock Text="Refresh" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnAddFavoriteCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconStar}" />
+              <TextBlock Text="Add to favorites" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar accent" Command="{Binding OnConnectCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconPlug}" />
+              <TextBlock Text="Connect" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+          <TextBox Text="{Binding FilterText}" PlaceholderText="Filter by name, description, country or address" />
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" Width="320" Margin="8,0,0,0" ToolTip.Tip="Hub list" />
+        </Grid>
+      </Grid>
+    </Border>
+    <Grid>
+      <DataGrid x:Name="HubsGrid" ItemsSource="{Binding HubsView}" SelectedItem="{Binding SelectedHub}">
+        <DataGrid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Connect" Command="{Binding OnConnectCommand}" />
+            <MenuItem Header="Add to favorites" Command="{Binding OnAddFavoriteCommand}" />
+            <Separator />
+            <MenuItem Header="View info" Command="{Binding OnViewInfoCommand}" />
+            <MenuItem Header="Copy address" Command="{Binding OnCopyAddressCommand}" />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Name" Width="2*" Binding="{Binding Name}" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Description" Width="3*" Binding="{Binding Description}" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Users" Width="85" Binding="{Binding Users}" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Share" Width="100" Binding="{Binding SharedText}" SortMemberPath="Shared" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Min share" Width="105" Binding="{Binding MinShareText}" SortMemberPath="MinShare" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Country" Width="110" Binding="{Binding Country}" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Protocol" Width="85" Binding="{Binding Protocol}" x:DataType="vm:PublicHubRow" />
+          <DataGridTextColumn Header="Address" Width="2*" Binding="{Binding Address}" x:DataType="vm:PublicHubRow" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <Border Classes="card" Padding="14,8" Margin="0,40,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="{Binding IsLoading}" IsHitTestVisible="False">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <views:LoadingSpinner Width="20" Height="20" VerticalAlignment="Center" />
+          <TextBlock Text="Loading the hub lists" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

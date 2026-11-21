@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.QueueView"
+             x:DataType="vm:QueueViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="Downloads" />
+          <TextBlock Classes="caption" Text="Files wait in the queue until a user who has them is online. Deleting a downloaded file overwrites it with random data first." />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                    IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+          <Button Classes="toolbar" Command="{Binding OnRetryCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconRefresh}" />
+              <TextBlock Text="Retry" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnRemoveCommand}" ToolTip.Tip="Remove the selected downloads from the queue (Delete key). Running downloads stop, partial files are overwritten and deleted, finished files stay.">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconTrash}" />
+              <TextBlock Text="Remove" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnClearCompletedCommand}" Content="Clear finished" ToolTip.Tip="Remove finished items from the list. The files stay." />
+          <Button Classes="toolbar" Command="{Binding OnOpenFolderCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconFolder}" />
+              <TextBlock Text="Open folder" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                    IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+          <Button Classes="toolbar" Command="{Binding OnRefreshFilesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconRefresh}" />
+              <TextBlock Text="Refresh" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnCopyFilesCommand}" ToolTip.Tip="Copy the selected files to a folder you choose">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconCopy}" />
+              <TextBlock Text="Copy to…" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnDeleteFilesCommand}" ToolTip.Tip="Overwrite the selected files with random data and delete them">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconTrash}" />
+              <TextBlock Text="Delete…" />
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Command="{Binding OnWipeAllCommand}" ToolTip.Tip="Overwrite everything in the download folder with random data and delete it" Content="Wipe all…" />
+          <Button Classes="toolbar" Command="{Binding OnOpenFolderCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconFolder}" />
+              <TextBlock Text="Open folder" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Padding="12,6,12,0" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*">
+        <ListBox Classes="tabStrip" ItemsSource="{Binding ViewNames}" SelectedIndex="{Binding SelectedViewIndex}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+        </ListBox>
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding FilesSummaryText}" VerticalAlignment="Center" Margin="16,0" TextTrimming="CharacterEllipsis"
+                   IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}" />
+      </Grid>
+    </Border>
+
+    <Panel>
+      <Grid IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+        <DataGrid x:Name="QueueGrid" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" SelectionMode="Extended" IsVisible="{Binding !!Items.Count}">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Retry" Command="{Binding OnRetryCommand}" />
+              <MenuItem Header="Remove…" Command="{Binding OnRemoveCommand}" InputGesture="Delete" />
+              <MenuItem Header="Open folder" Command="{Binding OnOpenFolderCommand}" />
+              <Separator />
+              <MenuItem Header="Select all" Click="OnSelectAllQueueClick" InputGesture="Ctrl+A" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Name" Width="3*" Binding="{Binding FileName}" x:DataType="vm:QueueItemViewModel" />
+            <DataGridTextColumn Header="Size" Width="95" Binding="{Binding SizeText}" SortMemberPath="Size" x:DataType="vm:QueueItemViewModel" />
+            <DataGridTemplateColumn Header="Progress" Width="2*" SortMemberPath="Progress">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueItemViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="8,0" VerticalAlignment="Center">
+                    <ProgressBar Classes="thin" Value="{Binding Progress}" Maximum="100" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding ProgressText}" Margin="10,0,0,0" MinWidth="48" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="Status" Width="2*" Binding="{Binding StatusText}" x:DataType="vm:QueueItemViewModel" />
+            <DataGridTextColumn Header="Users" Width="*" Binding="{Binding SourcesText}" x:DataType="vm:QueueItemViewModel" />
+            <DataGridTextColumn Header="Saved to" Width="2*" Binding="{Binding TargetPath}" x:DataType="vm:QueueItemViewModel" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Classes="secondary" Text="The queue is empty. Download files from searches or file lists." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Items.Count}" />
+      </Grid>
+
+      <Grid IsVisible="{Binding SelectedViewIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+        <DataGrid x:Name="FilesGrid" ItemsSource="{Binding DownloadedFiles}" SelectionMode="Extended" IsVisible="{Binding !!DownloadedFiles.Count}">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Copy to…" Command="{Binding OnCopyFilesCommand}" />
+              <MenuItem Header="Delete…" Command="{Binding OnDeleteFilesCommand}" InputGesture="Delete" />
+              <MenuItem Header="Open folder" Command="{Binding OnOpenFolderCommand}" />
+              <Separator />
+              <MenuItem Header="Select all" Click="OnSelectAllFilesClick" InputGesture="Ctrl+A" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Name" Width="3*" Binding="{Binding Name}" x:DataType="vm:DownloadedFileViewModel" />
+            <DataGridTextColumn Header="Folder" Width="2*" Binding="{Binding Folder}" x:DataType="vm:DownloadedFileViewModel" />
+            <DataGridTextColumn Header="Size" Width="95" Binding="{Binding SizeText}" SortMemberPath="Size" x:DataType="vm:DownloadedFileViewModel" />
+            <DataGridTextColumn Header="State" Width="130" Binding="{Binding StateText}" x:DataType="vm:DownloadedFileViewModel" />
+            <DataGridTextColumn Header="Changed" Width="140" Binding="{Binding ModifiedText}" SortMemberPath="Modified" x:DataType="vm:DownloadedFileViewModel" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Classes="secondary" Text="The download folder is empty." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !DownloadedFiles.Count}" />
+      </Grid>
+    </Panel>
+  </DockPanel>
+</UserControl>

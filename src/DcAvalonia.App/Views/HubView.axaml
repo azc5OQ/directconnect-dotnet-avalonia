@@ -1,0 +1,197 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:views="using:DcAvalonia.App.Views"
+             x:Class="DcAvalonia.App.Views.HubView"
+             x:DataType="vm:HubViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Classes="title" Text="{Binding Title}" />
+            <Border Classes="pill" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Classes="status" Classes.online="{Binding IsOnline}" Classes.connecting="{Binding IsConnecting}" IsVisible="{Binding !IsConnecting}" />
+                <views:LoadingSpinner Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding IsConnecting}" />
+                <TextBlock Classes="caption" Text="{Binding StateText}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <TextBlock Classes="secondary" Text="{Binding Topic}" TextTrimming="CharacterEllipsis" IsVisible="{Binding Topic, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Classes="caption" Text="{Binding Subtitle}" />
+            <TextBlock Classes="caption" Text="{Binding EncodingText}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding EncodingOptions}" SelectedItem="{Binding SelectedEncoding}" IsVisible="{Binding CanChangeEncoding}"
+                    Width="230" Margin="0,0,8,0" ToolTip.Tip="Text encoding of this hub. A change reconnects.">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:EncodingOption">
+                <TextBlock Text="{Binding DisplayName}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Classes="iconButton" Command="{Binding OnAddFavoriteCommand}" ToolTip.Tip="Add to favorites">
+            <Path Classes="icon" Data="{DynamicResource IconStar}" />
+          </Button>
+          <Button Classes="iconButton" Command="{Binding OnReconnectCommand}" ToolTip.Tip="Reconnect">
+            <Path Classes="icon" Data="{DynamicResource IconRefresh}" />
+          </Button>
+          <Button Classes="iconButton" Command="{Binding OnDisconnectCommand}" ToolTip.Tip="Disconnect">
+            <Path Classes="icon" Data="{DynamicResource IconClose}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding IsPasswordRequested}" Background="{DynamicResource MentionBrush}" Padding="16,8">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Path Classes="icon" Data="{DynamicResource IconKey}" />
+        <TextBlock Text="The hub asks for a password." VerticalAlignment="Center" />
+        <TextBox Text="{Binding PasswordText}" PasswordChar="•" Width="240" PlaceholderText="Password">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding OnSubmitPasswordCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Classes="accent" Content="Log in" Command="{Binding OnSubmitPasswordCommand}" />
+      </StackPanel>
+    </Border>
+    <Grid x:Name="HubGrid" ColumnDefinitions="*,Auto,340">
+      <views:SwapArea x:Name="ChatArea" Grid.Column="0" AreaName="Chat" AreaTitle="Chat" Group="hub">
+      <Grid RowDefinitions="*,Auto">
+        <ListBox x:Name="ChatList" Classes="chat" ItemsSource="{Binding Messages}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChatLineViewModel">
+              <Border Classes="chatLine" Classes.mention="{Binding IsMention}">
+                <Grid ColumnDefinitions="46,Auto,*">
+                  <TextBlock Classes="caption" Text="{Binding TimeText}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding NickText}" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Top"
+                             FontSize="{DynamicResource ChatFontSize}" FontFamily="{DynamicResource ChatFontFamily}"
+                             Foreground="{Binding Nick, Converter={StaticResource NickColorConverter}}" IsVisible="{Binding HasNick}" />
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="chatText" Classes.chatStatus="{Binding IsStatus}" Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource ChatFontSize}" FontFamily="{DynamicResource ChatFontFamily}" />
+                    <Button Classes="toolbar" HorizontalAlignment="Left" IsVisible="{Binding HasMagnet}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:HubViewModel)DataContext).OnOpenMagnetCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Path Classes="icon" Data="{DynamicResource IconLink}" />
+                        <TextBlock Text="{Binding MagnetText}" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="14,6,14,14">
+          <TextBox x:Name="InputBox" Classes="chatInput" Text="{Binding InputText}" PlaceholderText="Message the hub. Tab completes nicks, /me writes an action.">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding OnSendCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="1" Classes="accent" Margin="8,0,0,0" Padding="12,10" Command="{Binding OnSendCommand}" ToolTip.Tip="Send">
+            <Path Classes="icon" Data="{DynamicResource IconSend}" />
+          </Button>
+        </Grid>
+      </Grid>
+      </views:SwapArea>
+      <GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns" Background="{DynamicResource AppBorderBrush}" />
+      <views:SwapArea x:Name="UsersArea" Grid.Column="2" AreaName="Users" AreaTitle="Users" Group="hub">
+      <DockPanel Background="{DynamicResource SurfaceBrush}">
+        <StackPanel DockPanel.Dock="Top" Margin="12,10,12,8" Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Classes="icon" Data="{DynamicResource IconUsers}" />
+            <TextBlock Text="{Binding PeerSummary}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <views:LoadingSpinner Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding IsUserListLoading}"
+                                 ToolTip.Tip="The hub is still sending the user list" />
+          </StackPanel>
+          <TextBox Text="{Binding PeerFilter}" PlaceholderText="Filter by nick, description or client" />
+        </StackPanel>
+        <Panel>
+          <DataGrid x:Name="PeersGrid" ItemsSource="{Binding PeersView}" SelectedItem="{Binding SelectedPeer}">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Browse files" Command="{Binding OnBrowseFilesCommand}" />
+                <MenuItem Header="Private message" Command="{Binding OnOpenPrivateCommand}" />
+                <MenuItem Header="Copy nick" Command="{Binding OnCopyNickCommand}" />
+                <MenuItem Header="View info" Command="{Binding OnViewUserInfoCommand}" />
+                <MenuItem Header="Hub commands" ItemsSource="{Binding UserCommands}" IsVisible="{Binding HasUserCommands}">
+                  <MenuItem.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:UserCommandViewModel">
+                      <Setter Property="Header" Value="{Binding Title}" />
+                      <!-- A TextBlock, because a menu item shows text as access key text and hides each underscore of a hub command name. -->
+                      <Setter Property="HeaderTemplate">
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding}" />
+                        </DataTemplate>
+                      </Setter>
+                      <Setter Property="Command" Value="{Binding OnRunCommand}" />
+                      <Setter Property="ToolTip.Tip" Value="{Binding Text}" />
+                    </ControlTheme>
+                  </MenuItem.ItemContainerTheme>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Allow to browse and download" Command="{Binding OnAllowPeerCommand}" IsVisible="{Binding !IsSelectedPeerAllowed}" />
+                <MenuItem Header="Remove from allowed users" Command="{Binding OnRemoveAllowedPeerCommand}" IsVisible="{Binding IsSelectedPeerAllowed}" />
+                <MenuItem Header="Block from my files…" Command="{Binding OnBlockPeerCommand}" IsVisible="{Binding !IsSelectedPeerBlocked}" />
+                <MenuItem Header="Unblock" Command="{Binding OnUnblockPeerCommand}" IsVisible="{Binding IsSelectedPeerBlocked}" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="User" Width="230" SortMemberPath="SortKey">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:PeerViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,0" VerticalAlignment="Center">
+                      <Panel Width="14" Height="14" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding ModeTip}">
+                        <Path Classes="icon" Width="13" Height="13" Data="{DynamicResource IconPlug}" IsVisible="{Binding IsActive}" />
+                        <Path Classes="icon" Width="13" Height="13" Data="{DynamicResource IconPlugOff}" IsVisible="{Binding !IsActive}" Opacity="0.5" />
+                      </Panel>
+                      <TextBlock Grid.Column="1" Text="{Binding Nick}" Margin="7,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Classes.secondary="{Binding IsAway}" Classes.operator="{Binding IsOperator}" Classes.self="{Binding IsSelf}" />
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Path Classes="icon success" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconShield}"
+                              IsVisible="{Binding IsOperator}" ToolTip.Tip="Operator" />
+                        <Path Classes="icon highlight" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconBot}"
+                              IsVisible="{Binding IsBot}" ToolTip.Tip="Bot" />
+                        <Path Classes="icon success" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconCheck}"
+                              IsVisible="{Binding ShowAllowed}" ToolTip.Tip="Allowed to browse and download your files" />
+                        <Path Classes="icon danger" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconBlock}"
+                              IsVisible="{Binding IsBlocked}" ToolTip.Tip="Blocked from your files" />
+                        <Path Classes="icon warning" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconHourglass}"
+                              IsVisible="{Binding AreSlotsFull}" ToolTip.Tip="All upload slots are in use. A download from this user waits for a free slot." />
+                        <Path Classes="icon highlight" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconUpload}"
+                              IsVisible="{Binding IsDownloadingFromYou}" ToolTip.Tip="Downloading from you now" />
+                        <Path Classes="icon success" Width="13" Height="13" VerticalAlignment="Center" Data="{DynamicResource IconDownload}"
+                              IsVisible="{Binding IsUploadingToYou}" ToolTip.Tip="You are downloading from this user now" />
+                        <Ellipse Classes="presence" Classes.away="{Binding IsAway}" Width="8" Height="8" VerticalAlignment="Center" ToolTip.Tip="{Binding PresenceTip}" />
+                        <Panel Width="23" Height="15" VerticalAlignment="Center" IsVisible="{Binding ShowFlagSlot}">
+                          <Border IsVisible="{Binding HasFlag}" CornerRadius="2" ClipToBounds="True" ToolTip.Tip="{Binding CountryName}">
+                            <Image Source="{Binding Flag}" Width="23" Height="15" Stretch="UniformToFill" />
+                          </Border>
+                        </Panel>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Share" Width="95" Binding="{Binding ShareText}" SortMemberPath="ShareSize" x:DataType="vm:PeerViewModel" />
+              <DataGridTextColumn Header="Description" Width="150" Binding="{Binding Description}" x:DataType="vm:PeerViewModel" />
+              <DataGridTextColumn Header="Client" Width="120" Binding="{Binding Client}" x:DataType="vm:PeerViewModel" />
+              <DataGridTextColumn Header="Mode" Width="70" Binding="{Binding ModeText}" x:DataType="vm:PeerViewModel" />
+              <DataGridTextColumn Header="Slots" Width="55" Binding="{Binding Slots}" x:DataType="vm:PeerViewModel" />
+              <DataGridTextColumn Header="E-mail" Width="120" Binding="{Binding Email}" x:DataType="vm:PeerViewModel" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <Border ZIndex="10" Classes="card" Padding="22,14" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsWaitingForUsers}" IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <views:LoadingSpinner Width="24" Height="24" VerticalAlignment="Center" />
+              <TextBlock Text="Loading the user list" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </Panel>
+      </DockPanel>
+      </views:SwapArea>
+    </Grid>
+  </DockPanel>
+</UserControl>

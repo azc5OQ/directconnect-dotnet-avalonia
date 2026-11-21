@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             x:Class="DcAvalonia.App.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="header">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+          <TextBox x:Name="QueryBox" Text="{Binding QueryText}" PlaceholderText="Search for files, or paste a TTH" Classes="chatInput">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding OnSearchCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding FileTypes}" SelectedItem="{Binding SelectedFileType}" Width="130" Margin="8,0,0,0" VerticalAlignment="Stretch" ToolTip.Tip="File type">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SearchFileTypeOption">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBox Grid.Column="2" Text="{Binding MinSizeText}" Width="110" Margin="8,0,0,0" PlaceholderText="Min size MiB" VerticalContentAlignment="Center" />
+          <Button Grid.Column="3" Classes="accent" Margin="8,0,0,0" Padding="16,0" VerticalAlignment="Stretch" Command="{Binding OnSearchCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{DynamicResource IconSearch}" />
+              <TextBlock Text="Search" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock Classes="caption" Text="{Binding StatusText}" />
+            <TextBlock Classes="caption" Text="{Binding HubRepliesText}" IsVisible="{Binding HasHubReplies}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource WarningBrush}" ToolTip.Tip="What the hubs answered to this search in their chat" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <Button Classes="toolbar" Command="{Binding OnDownloadCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Path Classes="icon" Data="{DynamicResource IconDownload}" />
+                <TextBlock Text="Download" />
+              </StackPanel>
+            </Button>
+            <Button Classes="toolbar" Command="{Binding OnBrowseFilesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Path Classes="icon" Data="{DynamicResource IconFileList}" />
+                <TextBlock Text="Browse files" />
+              </StackPanel>
+            </Button>
+            <Button Classes="toolbar" Command="{Binding OnCopyMagnetCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Path Classes="icon" Data="{DynamicResource IconLink}" />
+                <TextBlock Text="Copy magnet" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <DataGrid x:Name="ResultsGrid" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}">
+      <DataGrid.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Download" Command="{Binding OnDownloadCommand}" />
+          <MenuItem Header="Browse files" Command="{Binding OnBrowseFilesCommand}" />
+          <MenuItem Header="Copy magnet link" Command="{Binding OnCopyMagnetCommand}" />
+        </ContextMenu>
+      </DataGrid.ContextMenu>
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="Name" Width="3*" SortMemberPath="FileName">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:SearchResultRowViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                <Path Classes="icon" Width="14" Height="14" Data="{DynamicResource IconFolder}" IsVisible="{Binding IsDirectory}" />
+                <Path Classes="icon" Width="14" Height="14" Data="{DynamicResource IconFile}" IsVisible="{Binding !IsDirectory}" />
+                <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Type" Width="70" Binding="{Binding Extension}" x:DataType="vm:SearchResultRowViewModel" />
+        <DataGridTextColumn Header="Size" Width="95" Binding="{Binding SizeText}" SortMemberPath="Size" x:DataType="vm:SearchResultRowViewModel" />
+        <DataGridTextColumn Header="Users" Width="110" Binding="{Binding UsersText}" SortMemberPath="SourceCount" x:DataType="vm:SearchResultRowViewModel" />
+        <DataGridTextColumn Header="Slots" Width="70" Binding="{Binding SlotsText}" SortMemberPath="FreeSlots" x:DataType="vm:SearchResultRowViewModel" />
+        <DataGridTextColumn Header="Folder" Width="2*" Binding="{Binding Folder}" x:DataType="vm:SearchResultRowViewModel" />
+        <DataGridTextColumn Header="Hub" Width="*" Binding="{Binding HubName}" x:DataType="vm:SearchResultRowViewModel" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

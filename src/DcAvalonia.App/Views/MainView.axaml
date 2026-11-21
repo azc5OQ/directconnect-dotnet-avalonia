@@ -1,0 +1,351 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DcAvalonia.App.ViewModels"
+             xmlns:views="using:DcAvalonia.App.Views"
+             x:Class="DcAvalonia.App.Views.MainView"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OnQuickConnectCommand}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding OnNewSearchCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding OnCloseCurrentPageCommand}" />
+    <KeyBinding Gesture="Ctrl+Tab" Command="{Binding OnNextPageCommand}" />
+    <KeyBinding Gesture="Ctrl+J" Command="{Binding OnToggleTransfersCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding OnToggleLogCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding OnStopRearrangeCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding OnToggleRearrangeCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding OnZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding OnZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding OnZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding OnZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding OnZoomResetCommand}" />
+    <KeyBinding Gesture="Ctrl+NumPad0" Command="{Binding OnZoomResetCommand}" />
+  </UserControl.KeyBindings>
+  <UserControl.Resources>
+    <DataTemplate x:Key="NavItemTemplate" x:DataType="vm:PageViewModel">
+      <Button Classes="nav" Theme="{StaticResource NavButtonTheme}" Classes.selected="{Binding IsSelected}" Command="{Binding OnSelectCommand}" ToolTip.Tip="{Binding NavToolTip}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+          <Path Classes="icon" Data="{Binding IconKey, Converter={StaticResource IconConverter}}" />
+          <TextBlock Grid.Column="1" Classes="navTitle" Text="{Binding Title}" Margin="10,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Ellipse Grid.Column="2" Classes="status" Classes.online="{Binding IsOnline}" Classes.error="{Binding IsFailed}" IsVisible="{Binding HasStatusDot}" Margin="0,0,6,0" />
+          <views:LoadingSpinner Grid.Column="2" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding IsConnecting}" Margin="0,0,4,0" />
+          <Border Grid.Column="3" Classes="badge" Classes.mention="{Binding HasMention}" IsVisible="{Binding HasUnread}">
+            <TextBlock Text="{Binding UnreadCount}" />
+          </Border>
+          <Button Grid.Column="4" Classes="navClose" IsVisible="{Binding CanClose}" Command="{Binding OnCloseCommand}" ToolTip.Tip="Close (Ctrl+W)">
+            <Path Classes="icon" Data="{DynamicResource IconClose}" />
+          </Button>
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <LayoutTransformControl LayoutTransform="{DynamicResource UiScaleTransform}">
+  <Grid x:Name="RootGrid" RowDefinitions="*,Auto" ColumnDefinitions="248,Auto,*">
+    <Border x:Name="SlotLeft" Grid.Row="0" Grid.Column="0">
+      <views:SwapArea x:Name="NavigationArea" AreaName="Navigation" AreaTitle="Navigation" Group="main">
+        <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="16,12,8,4">
+              <TextBlock Text="DC++ Avalonia" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Classes="iconButton" Command="{Binding OnQuickConnectCommand}" ToolTip.Tip="Connect to a hub (Ctrl+K)">
+                <Path Classes="icon" Data="{DynamicResource IconPlug}" />
+              </Button>
+              <Button Grid.Column="2" Classes="iconButton" Command="{Binding OnNewSearchCommand}" ToolTip.Tip="New search (Ctrl+F)">
+                <Path Classes="icon" Data="{DynamicResource IconSearch}" />
+              </Button>
+              <Button Grid.Column="3" Classes="iconButton" Classes.selected="{Binding IsRearranging}" Command="{Binding OnToggleRearrangeCommand}" ToolTip.Tip="Rearrange the layout">
+                <Path Classes="icon" Data="{DynamicResource IconLayout}" />
+              </Button>
+            </Grid>
+            <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding BottomPages}" ItemTemplate="{StaticResource NavItemTemplate}" Margin="0,6,0,10" />
+            <Border DockPanel.Dock="Bottom" Height="1" Background="{DynamicResource AppBorderBrush}" Margin="12,0" />
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="0,4,0,8">
+                <ItemsControl ItemsSource="{Binding TopPages}" ItemTemplate="{StaticResource NavItemTemplate}" />
+                <TextBlock Classes="sectionHeader" Text="HUBS" IsVisible="{Binding HasHubs}" />
+                <ItemsControl ItemsSource="{Binding Hubs}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HubViewModel">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NavItemTemplate}">
+                        <ContentControl.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="View info" Command="{Binding OnViewHubInfoCommand}" />
+                            <MenuItem Header="Copy address" Command="{Binding OnCopyAddressCommand}" />
+                            <MenuItem Header="Hub commands" ItemsSource="{Binding HubCommands}" IsVisible="{Binding HasHubCommands}">
+                              <MenuItem.ItemContainerTheme>
+                                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:UserCommandViewModel">
+                                  <Setter Property="Header" Value="{Binding Title}" />
+                                  <!-- A TextBlock, because a menu item shows text as access key text and hides each underscore of a hub command name. -->
+                                  <Setter Property="HeaderTemplate">
+                                    <DataTemplate x:DataType="x:String">
+                                      <TextBlock Text="{Binding}" />
+                                    </DataTemplate>
+                                  </Setter>
+                                  <Setter Property="Command" Value="{Binding OnRunCommand}" />
+                                  <Setter Property="ToolTip.Tip" Value="{Binding Text}" />
+                                </ControlTheme>
+                              </MenuItem.ItemContainerTheme>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="Reconnect" Command="{Binding OnReconnectCommand}" />
+                            <MenuItem Header="Disconnect" Command="{Binding OnDisconnectCommand}" />
+                            <MenuItem Header="Add to favorites" Command="{Binding OnAddFavoriteCommand}" />
+                            <MenuItem Header="Close" Command="{Binding OnCloseCommand}" />
+                          </ContextMenu>
+                        </ContentControl.ContextMenu>
+                      </ContentControl>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="sectionHeader" Text="MESSAGES" IsVisible="{Binding HasMessages}" />
+                <ItemsControl ItemsSource="{Binding Messages}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PageViewModel">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NavItemTemplate}">
+                        <ContentControl.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="Close" Command="{Binding OnCloseCommand}" />
+                          </ContextMenu>
+                        </ContentControl.ContextMenu>
+                      </ContentControl>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="sectionHeader" Text="SEARCHES" IsVisible="{Binding HasSearches}" />
+                <ItemsControl ItemsSource="{Binding Searches}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PageViewModel">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NavItemTemplate}">
+                        <ContentControl.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="Close" Command="{Binding OnCloseCommand}" />
+                          </ContextMenu>
+                        </ContentControl.ContextMenu>
+                      </ContentControl>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="sectionHeader" Text="PEERS" IsVisible="{Binding HasFileLists}" />
+                <ItemsControl ItemsSource="{Binding FileLists}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FileListViewModel">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NavItemTemplate}">
+                        <ContentControl.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="Send message" Command="{Binding OnSendMessageCommand}" />
+                            <MenuItem Header="Request the file list again" Command="{Binding OnReloadCommand}" />
+                            <MenuItem Header="Download all shared folders" Command="{Binding OnDownloadAllCommand}" />
+                            <MenuItem Header="New tab" Command="{Binding OnNewTabCommand}" />
+                            <Separator />
+                            <MenuItem Header="Copy nick" Command="{Binding OnCopyNickCommand}" />
+                            <MenuItem Header="Close" Command="{Binding OnCloseCommand}" />
+                          </ContextMenu>
+                        </ContentControl.ContextMenu>
+                      </ContentControl>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </views:SwapArea>
+    </Border>
+
+    <GridSplitter x:Name="SideSplitter" Grid.Row="0" Grid.Column="1" Width="3" Background="Transparent" ResizeDirection="Columns" />
+
+    <Grid x:Name="ContentGrid" Grid.Row="0" Grid.Column="2" RowDefinitions="*,Auto,180">
+      <Border x:Name="SlotTop" Grid.Row="0">
+        <views:SwapArea x:Name="PagesArea" AreaName="Pages" AreaTitle="Pages" Group="main">
+          <Panel>
+            <ContentControl Content="{Binding SelectedPage}" />
+            <Border ZIndex="10" Classes="card" Padding="14,8" Margin="0,12,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="{Binding IsReadingFileList}" IsHitTestVisible="False">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <views:LoadingSpinner Width="20" Height="20" VerticalAlignment="Center" />
+                <TextBlock Text="Reading the file list" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </Panel>
+        </views:SwapArea>
+      </Border>
+      <GridSplitter x:Name="TransfersSplitter" Grid.Row="1" Height="4" ResizeDirection="Rows" Background="{DynamicResource AppBorderBrush}" />
+      <Border x:Name="SlotBottom" Grid.Row="2">
+        <views:SwapArea x:Name="TransfersArea" AreaName="Transfers" AreaTitle="Transfers" Group="main">
+          <Border Background="{DynamicResource SurfaceBrush}">
+            <views:TransfersView DataContext="{Binding Transfers}" />
+          </Border>
+        </views:SwapArea>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="1" Grid.ColumnSpan="3" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0" Padding="14,3">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Grid.Column="0" Classes="caption" Text="{Binding ShareText}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="18,0,0,0" IsVisible="{Binding IsHashing}">
+          <views:LoadingSpinner Width="16" Height="16" VerticalAlignment="Center" />
+          <TextBlock Classes="caption" Text="{Binding HashingText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right" Margin="0,0,18,0" IsVisible="{Binding IsAllowedUsersOnly}"
+                    ToolTip.Tip="Only users on the allowed list can browse and download your files. Settings, Access, switches it.">
+          <Path Classes="icon warning" Width="12" Height="12" Data="{DynamicResource IconShield}" />
+          <TextBlock Classes="caption warning" Text="Allowed users only" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Grid.Column="3" Classes="caption" Text="{Binding ModeText}" VerticalAlignment="Center" Margin="0,0,18,0" />
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Margin="0,0,14,0" ToolTip.Tip="Download speed">
+          <Path Classes="icon" Width="12" Height="12" Data="{DynamicResource IconDownload}" />
+          <TextBlock Classes="caption" Text="{Binding DownloadSpeedText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" Margin="0,0,10,0" ToolTip.Tip="Upload speed">
+          <Path Classes="icon" Width="12" Height="12" Data="{DynamicResource IconUpload}" />
+          <TextBlock Classes="caption" Text="{Binding UploadSpeedText}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Column="6" Classes="iconButton" Padding="4" Command="{Binding OnToggleLogCommand}" ToolTip.Tip="Show or hide the log window (Ctrl+L)">
+          <Grid>
+            <Path Classes="icon" Width="14" Height="14" Data="{DynamicResource IconLog}" />
+            <Ellipse Width="6" Height="6" Fill="{DynamicResource ErrorBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0" IsVisible="{Binding HasUnseenErrors}" />
+          </Grid>
+        </Button>
+        <Button Grid.Column="7" Classes="iconButton" Padding="4" Command="{Binding OnToggleTransfersCommand}" ToolTip.Tip="Show or hide transfers (Ctrl+J)">
+          <Path Classes="icon" Width="14" Height="14" Data="{DynamicResource IconPanel}" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="0" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" Padding="14,8" CornerRadius="8"
+            Background="#FFD400" BoxShadow="0 4 16 0 #60000000" IsVisible="{Binding IsRearranging}" ZIndex="10">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Path Data="{DynamicResource IconLayout}" Stroke="#1F1F1F" StrokeThickness="1.6" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" />
+        <TextBlock Foreground="#1F1F1F" FontWeight="SemiBold" VerticalAlignment="Center" Text="Drag a yellow handle onto another yellow area to swap them." />
+        <Button Content="Reset layout" Command="{Binding OnResetLayoutCommand}" Background="#1F1F1F" Foreground="#FFFFFF" />
+        <Button Content="Done" Command="{Binding OnStopRearrangeCommand}" Background="#1F1F1F" Foreground="#FFFFFF" FontWeight="SemiBold" />
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#99000000" IsVisible="{Binding IsQuickConnectOpen}" ZIndex="20">
+      <Border Classes="card" Width="500" VerticalAlignment="Top" Margin="0,120,0,0" Padding="20" BoxShadow="0 8 32 0 #60000000">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="title" Text="Connect to a hub" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="NMDC: dchub://host:411 or nmdcs://host:411. ADC: adc://host:port or adcs://host:port. A host without a scheme is treated as NMDC." />
+          <TextBox x:Name="QuickConnectBox" Text="{Binding QuickConnectAddress}" PlaceholderText="Hub address">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding OnQuickConnectConfirmCommand}" />
+              <KeyBinding Gesture="Escape" Command="{Binding OnQuickConnectCancelCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" Command="{Binding OnQuickConnectCancelCommand}" />
+            <Button Classes="accent" Content="Connect" Command="{Binding OnQuickConnectConfirmCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border Grid.Row="0" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="320" Margin="12,0,12,12" ZIndex="12"
+            CornerRadius="10" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" ClipToBounds="True"
+            BoxShadow="0 8 32 0 #60000000" IsVisible="{Binding ShowLogOverlay}">
+      <Border.Background>
+        <SolidColorBrush Color="{DynamicResource LogBackgroundColor}" Opacity="0.96" />
+      </Border.Background>
+      <views:LogView DataContext="{Binding Log}" />
+    </Border>
+
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#99000000" IsVisible="{Binding WipeDialog.IsOpen}" ZIndex="25">
+      <Border Classes="card" Width="520" VerticalAlignment="Top" Margin="0,110,0,0" Padding="20" BoxShadow="0 8 32 0 #60000000" DataContext="{Binding WipeDialog}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" />
+          <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+          <StackPanel Spacing="2" IsEnabled="{Binding !IsRunning}">
+            <TextBlock Classes="fieldLabel" Text="How many times should the data be overwritten with random bytes before it is deleted?" TextWrapping="Wrap" Margin="0,4,0,4" />
+            <RadioButton GroupName="DialogWipePasses" Content="1 time (default, fast)" IsChecked="{Binding IsOnePass}" />
+            <RadioButton GroupName="DialogWipePasses" Content="2 times" IsChecked="{Binding IsTwoPasses}" />
+            <RadioButton GroupName="DialogWipePasses" Content="3 times" IsChecked="{Binding IsThreePasses}" />
+            <CheckBox Content="Also wipe the file lists of users you browsed" IsChecked="{Binding IncludeFileLists}" IsVisible="{Binding OffersFileLists}" Margin="0,6,0,0" />
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding IsRunning}">
+            <ProgressBar Value="{Binding ProgressValue}" Maximum="100" Height="6" />
+            <TextBlock Classes="caption" Text="{Binding ProgressText}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="{Binding CancelText}" Command="{Binding OnCancelCommand}" />
+            <Button Classes="danger" Content="Overwrite and delete" Command="{Binding OnConfirmCommand}" IsEnabled="{Binding !IsRunning}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#99000000" IsVisible="{Binding ConfirmDialog.IsOpen}" ZIndex="27">
+      <Border Classes="card" Width="520" VerticalAlignment="Top" Margin="0,110,0,0" Padding="20" BoxShadow="0 8 32 0 #60000000" DataContext="{Binding ConfirmDialog}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Cancel" Command="{Binding OnCancelCommand}" IsCancel="True" />
+            <Button Classes="danger" Content="{Binding ConfirmText}" Command="{Binding OnConfirmCommand}" IsDefault="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#99000000" IsVisible="{Binding InputDialog.IsOpen}" ZIndex="27">
+      <Border Classes="card" Width="480" VerticalAlignment="Top" Margin="0,110,0,0" Padding="20" BoxShadow="0 8 32 0 #60000000" DataContext="{Binding InputDialog}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
+          <TextBox Text="{Binding Text}">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding OnAcceptCommand}" />
+              <KeyBinding Gesture="Escape" Command="{Binding OnCancelCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Cancel" Command="{Binding OnCancelCommand}" />
+            <Button Classes="accent" Content="Send" Command="{Binding OnAcceptCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#99000000" IsVisible="{Binding InfoDialog.IsOpen}" ZIndex="26">
+      <Border Classes="card" Width="560" VerticalAlignment="Top" Margin="0,110,0,0" Padding="20" BoxShadow="0 8 32 0 #60000000" DataContext="{Binding InfoDialog}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Copy" Command="{Binding OnCopyCommand}" />
+            <Button Classes="accent" Content="Close" Command="{Binding OnCloseCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+    <Border Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#99000000" IsVisible="{Binding BlockDialog.IsOpen}" ZIndex="25">
+      <Border Classes="card" Width="540" VerticalAlignment="Top" Margin="0,110,0,0" Padding="20" BoxShadow="0 8 32 0 #60000000" DataContext="{Binding BlockDialog}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" />
+          <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+          <TextBlock Classes="fieldLabel" Text="How should the client recognise this user when they come back?" TextWrapping="Wrap" Margin="0,4,0,0" />
+          <RadioButton GroupName="BlockMatch" IsChecked="{Binding IsIdentityOnly}">
+            <TextBlock Text="{Binding IdentityText}" TextWrapping="Wrap" />
+          </RadioButton>
+          <RadioButton GroupName="BlockMatch" IsChecked="{Binding IsIdentityAndIp}" IsEnabled="{Binding CanMatchIp}">
+            <TextBlock Text="{Binding IpText}" TextWrapping="Wrap" />
+          </RadioButton>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Cancel" Command="{Binding OnCancelCommand}" />
+            <Button Classes="danger" Content="Block" Command="{Binding OnConfirmCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border Grid.Row="0" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="14,8" CornerRadius="8" ZIndex="15"
+            Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" BoxShadow="0 4 16 0 #50000000"
+            IsVisible="{Binding IsNoticeVisible}">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Ellipse Classes="status" Classes.online="{Binding !IsNoticeError}" Classes.error="{Binding IsNoticeError}" />
+        <TextBlock Text="{Binding NoticeText}" VerticalAlignment="Center" MaxWidth="560" TextWrapping="Wrap" />
+        <Button Classes="navClose" Command="{Binding OnDismissNoticeCommand}">
+          <Path Classes="icon" Data="{DynamicResource IconClose}" />
+        </Button>
+      </StackPanel>
+    </Border>
+  </Grid>
+  </LayoutTransformControl>
+</UserControl>
