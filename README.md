@@ -1,14 +1,14 @@
 # DC++ .NET Avalonia
 
-DC++ .NET Avalonia is a Direct Connect client for Windows, macOS, Linux and Android. It connects to NMDC and ADC hubs and lets you chat, search, browse other users' files, download and share. It is written in C# with .NET 10 and Avalonia 12, so one code base runs on all four systems.
+DC++ .NET Avalonia is a Direct Connect client for Windows, macOS, Linux and Android. It connects to NMDC, NMDCS, ADC and ADCS hubs and lets you chat, search, browse other users' files, download and share. It is written in C# with .NET 10 and Avalonia 12, so one code base runs on all four systems.
 
-The client is a new implementation. It follows the NMDC and ADC protocol documents and behaves like DC++ on the network, with a reworked interface.
+The client is a new implementation based on the Direct Connect protocol documents, with a reworked interface.
 
 ![The main window with the public hub list](docs/images/explore-hubs.png)
 
 ## Features
 
-- **Hubs.** NMDC (`dchub://`, `nmdcs://`) and ADC (`adc://`, `adcs://` with keyprint check), password login, automatic reconnect and redirects. Nine public hub lists are merged into one searchable list. Favorite hubs keep their own nick, password and encoding, and recent hubs stay listed when they leave the public lists.
+- **Hubs.** NMDC (`dchub://` or `nmdc://`), NMDCS (`nmdcs://`), ADC (`adc://`) and ADCS (`adcs://`). NMDCS and ADCS encrypt the connection to the hub with TLS and support an optional certificate keyprint check. Hubs support password login, automatic reconnect and redirects. Nine public hub lists are merged into one searchable list. Favorite hubs keep their own nick, password and encoding, and recent hubs stay listed when they leave the public lists.
 - **Chat.** Nick colors, mentions, Tab nick completion, `/me`, clickable magnet links and private messages. The NMDC text encoding is detected per hub, so Cyrillic hubs show readable text.
 - **Search.** By name or TTH, with file type and size filters, active and passive. Results from several users are grouped by TTH.
 - **File browser.** Another user's files open in an explorer with a folder tree, tabs, back and forward history, a clickable path, a filter and five view modes: Details, List, Small icons, Large icons and Tiles.
@@ -17,9 +17,9 @@ The client is a new implementation. It follows the NMDC and ADC protocol documen
 - **Uploads page.** Upload and download speed of the last ten minutes, and an optional upload history of who downloaded what. The history is off by default and can be deleted with one button.
 - **Country flags.** An optional flag at the right edge of each user row shows the country of the user's IP address. The lookup runs offline on your device with a built-in GeoLite2 database, and you can load a newer `.mmdb` file.
 - **Access control.** Block users from your files in the user list, the upload history or a running upload, by nick or CID and optionally by IP address. A second mode lets only the users you allow browse and download.
-- **Secure delete.** Downloaded files are overwritten with random data one to three times before they are deleted, one file at a time or the whole download folder at once. On Android downloads stay in the private storage of the app and Copy to moves them out on request.
+- **Secure delete.** Downloaded files are overwritten with random data one to three times before they are deleted, one file at a time or the whole download folder at once.
 - **Interface.** Five color themes, three control styles (Fluent, SukiUI and Aero), accent color, compact mode, interface and chat fonts, an interface size from 50 to 200 percent, a rearrangeable layout and a see-through log window.
-- **Android.** The same interface runs on Android tablets with the desktop layout. Phones show it smaller through the interface size.
+- **Android.** Tablets use the desktop layout. Phones show it smaller through the interface size. Downloads stay in the private storage of the app and Copy to moves them out on request.
 - **Identity.** The client announces itself as `DC++` with its own version, on NMDC in the tag and on ADC in the user info. Settings, Client tag, sends another client name and version instead. Any text can follow your description.
 - **Storage.** The client keeps settings, lists and downloads in its own folder, in `data` and `downloads`. It writes nothing to the user profile, so deleting the program folder removes it completely.
 
@@ -38,12 +38,12 @@ Download or clone this repository and run the build script for your system. It d
 | macOS | `sh build-mac.sh` | a dmg in `dist/` |
 | Android, built on any of the three | `build-android.bat` on Windows, `sh build-android.sh` on Linux and macOS | an APK for tablets in `dist/` |
 
-Press Enter at each question to accept the default. The first build downloads about 250 MB and takes a few minutes. The Android build downloads about 3 GB the first time and needs about 6 GB of disk space, because it also needs the Android workload of .NET, a Java JDK and the Android SDK. [Building](docs/building.md) explains the options, the other formats and what is downloaded.
+Press Enter at each question to accept the default. The first build downloads about 250 MB and takes a few minutes. The Android build downloads about 3 GB the first time and needs about 6 GB of disk space, because it also needs the Android workload of .NET, a Java JDK and the Android SDK.
 
 ## Documentation
 
 - [User guide](docs/user-guide.md) covers hubs, chat, search, the file browser, downloads, sharing, the Uploads page, settings and keyboard shortcuts.
-- [Building](docs/building.md) explains the build scripts, the output formats and where the results go.
+- [Building](docs/building.md) explains the build scripts, their options, the downloads they need, the output formats and where the results go.
 - [Privacy and stored data](docs/privacy.md) lists what other users see, what the client stores on your computer and how to delete it.
 - [Compatibility](docs/compatibility.md) lists the other clients this client was tested with, what works with each of them and what was not tested.
 - [Development](docs/development.md) describes the project layout and running the client from source.

@@ -1,10 +1,12 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
+using DcAvalonia.App.Services;
 using DcAvalonia.App.ViewModels;
 using DcAvalonia.Core.Common;
 
@@ -86,18 +88,30 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Method that stores the window bounds and slot sizes before the window closes.
+    /// Method that starts the exit deadline and stores the window bounds before the window closes.
     /// </summary>
     protected override void OnClosing(WindowClosingEventArgs e)
     {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && ReferenceEquals(desktop.MainWindow, this))
+        {
+            DesktopShutdown.Begin();
+        }
         base.OnClosing(e);
+        e.Cancel = false;
         if (this.DataContext is not MainWindowViewModel viewModel)
         {
             return;
         }
-        this.View.RememberSlotSizes();
-        bool isMaximized = this.WindowState == WindowState.Maximized;
-        viewModel.SaveWindowState(this.Position.X, this.Position.Y, this.Width, this.Height, isMaximized, this.View.LeftWidth, this.View.BottomHeight);
+        try
+        {
+            this.View.RememberSlotSizes();
+            bool isMaximized = this.WindowState == WindowState.Maximized;
+            viewModel.SaveWindowState(this.Position.X, this.Position.Y, this.Width, this.Height, isMaximized, this.View.LeftWidth, this.View.BottomHeight);
+        }
+        catch (Exception exception)
+        {
+            AppLog.Error("Saving the window state failed", exception);
+        }
     }
 
     /// <summary>

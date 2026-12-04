@@ -77,16 +77,20 @@ public sealed class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Method that stops the client when the window closes. It waits up to five seconds so the queue and settings are saved.
+    /// Method that saves state and allows up to five seconds for client cleanup when the window closes.
     /// </summary>
     public void Shutdown()
     {
         try
         {
             this._statusTimer.Stop();
-            this.Client.Settings.TransfersPanelOpen = this.IsTransfersOpen;
-            this.Log.SaveOptions();
-            this.Client.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+            this._noticeTimer.Stop();
+            this.SaveState();
+            bool completed = this.Client.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+            if (!completed)
+            {
+                AppLog.Warn("Client cleanup did not finish within five seconds");
+            }
         }
         catch (Exception exception)
         {

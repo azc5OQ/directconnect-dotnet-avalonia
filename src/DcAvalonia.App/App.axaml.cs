@@ -32,6 +32,7 @@ public partial class App : Application
     {
         if (this.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             String dataDirectory = AppPaths.GetDefaultDataDirectory();
             bool canWrite = AppPaths.CanWrite(dataDirectory);
             if (!canWrite)

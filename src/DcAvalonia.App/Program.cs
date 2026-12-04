@@ -26,7 +26,14 @@ internal class Program
             return;
         }
         App.OpenLink(link);
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        try
+        {
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        finally
+        {
+            DesktopShutdown.Complete();
+        }
     }
 
     /// <summary>
